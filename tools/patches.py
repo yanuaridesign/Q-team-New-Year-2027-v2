@@ -17,25 +17,87 @@ def tag(html, nid, attrs):
     return html.replace(needle, f'{needle} {attrs}', 1)
 
 
+def span(html, nid):
+    """(start, end) of the whole element with this data-node-id."""
+    i = html.index(f'data-node-id="{nid}"')
+    start = html.rindex('<', 0, i)
+    name = re.match(r'<(\w+)', html[start:]).group(1)
+    depth = 0
+    for m in re.compile(r'<(/?)' + name + r'\b[^>]*?(/?)>').finditer(html, start):
+        if m.group(1):
+            depth -= 1
+        elif not m.group(2):
+            depth += 1
+        if depth == 0:
+            return start, m.end()
+    raise ValueError(nid)
+
+
+def remove(html, nid):
+    a, b = span(html, nid)
+    return html[:a] + html[b:]
+
+
+def contour_shadows(html):
+    """Figma drop shadows on cut-out PNGs follow the outline: box-shadow would draw a square."""
+    from pathlib import Path
+    from PIL import Image
+    root = Path(__file__).resolve().parent.parent
+
+    def has_alpha(src):
+        f = root / src
+        if not f.exists() or f.suffix == '.svg':
+            return False
+        im = Image.open(f)
+        return im.mode in ('RGBA', 'LA') and im.getchannel('A').getextrema()[0] < 128
+
+    def fix(m):
+        tag = m.group(0)
+        sh = re.search(r'\sshadow-\[([^\]]+)\]', tag)
+        img = re.search(r'src="([^"]+)"', html[m.end():m.end() + 700])
+        if not sh or not img or not has_alpha(img.group(1)):
+            return tag
+        x, y, blur, _spread, *col = sh.group(1).split('_')
+        val = f'drop-shadow({x} {y} {blur} {"_".join(col)})'
+        tag = tag.replace(sh.group(0), '', 1)
+        if ' style="' in tag:
+            return tag.replace(' style="', f' style="filter:{val};', 1)
+        return tag[:-1] + f' style="filter:{val}">'
+    return re.sub(r'<div class="[^"]*\sshadow-\[[^"]*"[^>]*>', fix, html)
+
+
 def link(html, nid, href, label):
     return tag(html, nid, f'data-href="{href}" role="link" tabindex="0" aria-label="{label}"')
 
 
 def patch(slug, html):
+    html = contour_shadows(html)
+    # page background shows through, so the falling snow can sit behind every object
+    html = html.replace('bg-[#fbfaf7] ', '', 1) if html.startswith('<div class="bg-[#fbfaf7] ') else html
     if slug == '01-hero':
+        html = html.replace(' loading="lazy"', '')
         html = link(html, '36:1328', '#kviz', 'Залишити заявку')
         html = tag(html, '36:1329', 'data-href="#kviz"')
+    elif slug == '05-syuzhety':
+        # filters and «show more»: the grid grows or shrinks smoothly, new cards rise in one after another
+        old = "    grid.innerHTML = list.slice(0,shown).map(card).join('');"
+        assert old in html
+        html = html.replace(old, """    var key = JSON.stringify([state.occasion,state.type,state.size,state.time]);
+    var same = grid.dataset.key === key, keep = same ? grid.children.length : 0, h0 = grid.offsetHeight;
+    grid.innerHTML = list.slice(0,shown).map(card).join('');
+    grid.dataset.key = key;
+    [].forEach.call(grid.children, function(c,i){ if(i>=keep){ c.classList.add('qp-in'); c.style.animationDelay=((i-keep)*55)+'ms'; } });
+    var h1 = grid.offsetHeight;
+    if (h0 && h0 !== h1 && grid.animate) { grid.style.overflow='hidden'; grid.animate([{height:h0+'px'},{height:h1+'px'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=function(){ grid.style.overflow=''; }; }""")
+    elif slug == '02-vam-do-nas':
+        html = html.replace('bg-[#fbfaf7] h-[2400px]', 'h-[2400px]', 1)
     elif slug == '03-yak-proyde':
         html = link(html, '106:470', '#kviz', 'Розрахувати вартість')
     elif slug == '04-kviz':
-        # answer groups are display:contents in the export, so lay click areas over them
-        names = ['Новорічний корпоратив', 'Тімбілдинг', 'Річниця компанії', 'Інше']
-        lefts = [243.79, 636.88, 1029.96, 1423.05]
-        opts = ''.join(
-            f'<button class="qopt" type="button" aria-pressed="false" data-quiz-option="{n}" '
-            f'style="left:{x}px;top:410.16px" aria-label="{t}"><span class="qopt__ring"></span></button>'
-            for n, (x, t) in enumerate(zip(lefts, names)))
-        html = html[:html.rindex('</div>')] + opts + '</div>'
+        # the static answers of question 1 are drawn again by motion.js for all 3 questions + form
+        for nid in ('106:540', '106:542', '106:544', '106:546', '106:548', '106:554', '106:560', '106:566'):
+            html = remove(html, nid)
+        html = html[:html.rindex('</div>')] + '<div class="quiz" id="quiz"></div></div>'
     elif slug == '08-a-mozhe':
         html = link(html, '106:1075', '#kviz', 'Забронювати дату')
         html = tag(html, '106:1076', 'data-href="#kviz"')
