@@ -225,52 +225,74 @@
       'Часто найемоційніший момент вечора, коли обіймаються й не стримують сліз. «Дрібнички, що надихають»: анонімні відповіді колег на великому екрані. «Три подяки»: кожен дякує трьом колегам за конкретний вчинок',
       'Послання собі й команді, які відкриєте разом через пів року',
     ];
-    const PH = ['assets/gallery/g16.webp', null, 'assets/gallery/g01.webp', 'assets/gallery/g08.webp',
-      'https://static.tildacdn.net/tild6631-3266-4366-a436-366433663765/time_capsule.png'];
-    const list = $('106:395'), stamp = $('106:446'), stampImg = $('106:448').querySelector('img');
-    const fortSrc = stampImg.getAttribute('src'), fortStyle = stampImg.getAttribute('class');
+    // one stamp per row, as in Figma «повний текст для всіх пунктів»: own photo and colour, own tilt.
+    // Each stands where it leaves the open row readable: beside a short title, above or below a long one.
+    const STAMPS = [
+      { ph: 'assets/acc/a1.webp', col: '#4635c9', x: 900, rot: -6, at: 'below' },
+      { ph: null, col: '#ec187e', x: 760, rot: 4.5, at: 'beside' },
+      { ph: 'assets/acc/a3.webp', col: '#ec187e', x: 975, rot: -7.4, at: 'above' },
+      { ph: 'assets/acc/a4.webp', col: '#4635c9', x: 870, rot: 3.2, at: 'above' },
+      { ph: 'assets/acc/a5.webp', col: '#ec187e', x: 990, rot: -4, at: 'above' },
+    ];
+    const list = $('106:395'), orig = $('106:446'), fortImg = $('106:448').querySelector('img');
+    orig.style.display = 'none';
+    list.classList.add('acc-list');
     const parts = rows.map((r, i) => {
       const [pill, title, desc, arrow] = r.children;
       r.classList.add('acc'); pill.classList.add('acc__pill'); title.classList.add('acc__title');
       desc.classList.add('acc__desc'); arrow.classList.add('acc__arrow');
       const text = desc.querySelector('p'), facts = desc.querySelector('[data-name="Факти"]');
       if (facts) facts.classList.add('acc__facts');
-      return { r, text, short: text.textContent };
+      text.textContent = FULL[i];   // full text on every row keeps the rows from changing height
+      return { r };
     });
-    let cur = -1, lock = 0, base = 0;
+    const stamps = STAMPS.map((d, i) => {
+      const el = document.createElement('div'); el.className = 'astamp'; el.setAttribute('aria-hidden', 'true');
+      el.style.left = d.x + 'px'; el.style.setProperty('--rot', d.rot + 'deg'); el.style.setProperty('--col', d.col);
+      el.style.zIndex = 3 + i;
+      el.innerHTML = '<span class="astamp__edge"></span><span class="astamp__ph"><img alt="" decoding="async"></span>';
+      const img = el.querySelector('img');
+      if (d.ph) img.src = d.ph; else { img.src = fortImg.getAttribute('src'); img.className = fortImg.getAttribute('class'); }
+      list.appendChild(el); return el;
+    });
+    function place() {
+      stamps.forEach((el, i) => {
+        const r = rows[i], at = STAMPS[i].at;
+        el.style.top = (at === 'below' ? r.offsetTop + r.offsetHeight - 22
+          : at === 'above' ? r.offsetTop + 22 - 342 : r.offsetTop + r.offsetHeight / 2 - 171) + 'px';
+      });
+    }
+    let cur = -1, lock = 0;
     function open(i) {
       if (i === cur) return; cur = i;
-      parts.forEach((p, k) => {
-        p.r.classList.toggle('is-open', k === i);
-        p.text.textContent = k === i ? FULL[k] : p.short;
+      parts.forEach((p, k) => p.r.classList.toggle('is-open', k === i));
+      // the open row's stamp drops in, the one before it slides away and waits above again
+      stamps.forEach((el, k) => {
+        if (k === i) { el.classList.remove('is-gone'); el.classList.add('is-in'); }
+        else if (el.classList.contains('is-in')) {
+          el.classList.remove('is-in'); el.classList.add('is-gone');
+          clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('is-gone'), 900);
+        }
       });
-      // the photo stamp follows the open row and shows its photo
-      const r = rows[i];
-      const dy = r.offsetTop + r.offsetHeight / 2 - base;
-      const fade = () => {
-        if (PH[i]) { stampImg.src = PH[i]; stampImg.className = 'absolute inset-0 size-full object-cover pointer-events-none'; }
-        else { stampImg.src = fortSrc; stampImg.className = fortStyle; }
-      };
-      if (reduce) { fade(); stamp.style.transform = `translateY(${dy}px)`; return; }
-      stamp.animate([{ opacity: 1 }, { opacity: 0, offset: .35 }, { opacity: 1 }], { duration: 700, easing: EASE });
-      setTimeout(fade, 240);
-      stamp.style.transform = `translateY(${dy}px) rotate(${(i - 1) * 1.6}deg)`;
     }
     rows.forEach((r, i) => {
       r.addEventListener('mouseenter', () => { lock = performance.now() + 2500; open(i); });
       r.addEventListener('click', () => { lock = performance.now() + 4000; open(i); });
     });
     list.addEventListener('mouseleave', () => { lock = 0; dirty = true; });
+    // rows never change height, so fixed fifths of the list are a stable trigger; a small margin stops flicker at the edges
     onFrame.push(force => {
       if (!force || performance.now() < lock) return;
       const b = list.getBoundingClientRect();
       if (b.bottom < 0 || b.top > innerHeight) return;
-      const t = (innerHeight * .58 - b.top) / b.height;
-      open(clamp(Math.floor(t * 5), 0, 4));
+      const t = (innerHeight * .55 - b.top) / b.height * 5;
+      let i = clamp(Math.floor(t), 0, 4);
+      if (cur >= 0 && i !== cur && Math.abs(t - (i > cur ? i : cur)) < .12) return;
+      open(i);
     });
+    place(); addEventListener('resize', place);
+    if (document.fonts) document.fonts.ready.then(place);
     open(1);
-    base = rows[1].offsetTop + rows[1].offsetHeight / 2;
-    stamp.style.transform = '';
   })();
 
   /* ---------- 04 · quiz: 3 questions and the request form ---------- */
@@ -401,6 +423,8 @@
       { box: $('106:665'), tag: $('106:667') },
     ];
     slots.forEach((s, i) => { s.img = s.box.querySelector('img'); HOSTS[i].photo = s.img.getAttribute('src'); });
+    // thumbnails travel outside their own little frames while switching
+    slots.forEach(s => { s.box.parentElement.style.overflow = 'visible'; });
     const text = $('106:702'), nameEl = $('106:703'), tagsEl = $('106:704'), descBox = $('106:709'), descEl = $('106:710');
     const labelEl = $('106:715'), quoteEl = $('106:716'), sw = $('106:711'), sticker = $('106:714');
     const tagTpl = tagsEl.firstElementChild.cloneNode(true);
@@ -408,7 +432,7 @@
     const room = sticker.offsetLeft - text.offsetLeft - 32;
     nameEl.classList.add('host-name'); nameEl.style.maxWidth = room + 'px';
     tagsEl.classList.add('host-tags'); tagsEl.style.maxWidth = room + 'px';
-    const fade = [text, sticker, slots[0].box];
+    const fade = [text, sticker];
     let cur = 0;
     function layout() {
       const t1 = nameEl.offsetHeight + 26, t2 = t1 + tagsEl.offsetHeight + 26, t3 = Math.max(328.65, t2 + descEl.offsetHeight + 54);
@@ -416,13 +440,16 @@
       const h = Math.max(1158, text.offsetTop + t3 + 60.35 + 70) + 'px';
       frame.style.height = h; frame.firstElementChild.style.height = h;
     }
-    function fill() {
+    function fill(slotsOnly) {
       slots.forEach((s, i) => {
         const k = (cur + i) % HOSTS.length, h = HOSTS[k];
         s.img.src = h.photo; s.img.alt = h.name; s.img.loading = 'eager';
         if (s.tag) s.tag.textContent = h.name.split(' ')[0] + ' ';
         if (i) { s.box.dataset.host = k; s.box.setAttribute('aria-label', 'Показати: ' + h.name); }
       });
+      if (!slotsOnly) fillText();
+    }
+    function fillText() {
       const h = HOSTS[cur];
       nameEl.textContent = h.name;
       tagsEl.replaceChildren(...h.tags.map(t => { const n = tagTpl.cloneNode(true); n.firstElementChild.textContent = t; return n; }));
@@ -433,21 +460,38 @@
       quoteEl.children[1].textContent = h.quote.slice(cut);
       layout();
     }
+    // photos travel between their places: the next host grows from its thumbnail into the big frame,
+    // the current one shrinks into the thumbnail on the left, the rest slide one place along
+    const ORDER = [5, 0, 1, 2, 3, 4];   // slots from left to right on the screen
     let busy = false;
     function show(k) {
       k = (k + HOSTS.length) % HOSTS.length;
       if (k === cur || busy) return;
-      cur = k;
-      if (reduce) return fill();
+      let delta = k - cur; if (delta > 3) delta -= 6; if (delta < -2) delta += 6;
+      if (reduce) { cur = k; return fill(); }
       busy = true;
-      const out = fade.map(el => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 280, easing: EASE, fill: 'forwards' }));
-      slots.slice(1).forEach(s => s.img.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 280, fill: 'forwards' }));
+      const before = ORDER.map(i => slots[i].box.getBoundingClientRect());
+      const out = fade.map(el => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 300, easing: EASE, fill: 'forwards' }));
+      cur = k; fill(true);
+      ORDER.forEach((i, q) => {
+        const box = slots[i].box, from = q + delta, now = box.getBoundingClientRect();
+        if (from < 0 || from > 5) {   // came round from the other end: appear in place
+          box.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 250, easing: EASE, fill: 'backwards' });
+          return;
+        }
+        const r = before[from], sx = r.width / now.width, sy = r.height / now.height;
+        const dx = (r.left - now.left) / Z, dy = (r.top - now.top) / Z;
+        box.style.zIndex = from === 1 || i === 0 ? 5 : 4;
+        box.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+                     { transformOrigin: '0 0', transform: 'none' }], { duration: 1000, easing: EASE })
+          .onfinish = () => { box.style.zIndex = ''; };
+      });
+      slots.forEach(sl => sl.tag && sl.tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 450, fill: 'backwards' }));
       out[0].onfinish = () => {
-        fill();
-        fade.forEach(el => el.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 520, easing: EASE, fill: 'forwards' }));
-        slots.slice(1).forEach((s, i) => s.img.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 520, delay: i * 60, fill: 'forwards' }));
-        setTimeout(() => { busy = false; }, 300);
+        fillText();
+        fade.forEach(el => el.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: EASE, fill: 'forwards' }));
       };
+      setTimeout(() => { busy = false; }, 1000);
     }
     const back = $('106:712'), fwd = $('106:713');
     back.classList.add('chev', 'chev--l', 'chev--dark'); fwd.classList.add('chev', 'chev--r');
@@ -506,25 +550,41 @@
   /* ---------- 08 · shorts slider: 7 videos, 3 visible, next one every 10 s ---------- */
   (function shorts() {
     const box = document.querySelector('.shorts'); if (!box) return;
-    const track = box.querySelector('.shorts__track'), cards = [...track.children];
-    const visible = 3, last = Math.max(0, cards.length - visible);
+    const track = box.querySelector('.shorts__track'), orig = [...track.children], n = orig.length;
+    // endless ribbon: a copy of every video on each side, and after a move past either copy
+    // the track jumps back by one full set without animation, so the loop never shows a rewind
+    const copy = () => orig.map(c => { const k = c.cloneNode(true); k.tabIndex = -1; k.querySelectorAll('img').forEach(i => i.loading = 'lazy'); return k; });
+    track.prepend(...copy()); track.append(...copy());
+    const cards = [...track.children];
     const prev = document.querySelector('[data-shorts="prev"]'), next = document.querySelector('[data-shorts="next"]');
     const dots = document.querySelector('[data-shorts="dots"]');
     prev.classList.add('chev', 'chev--l', 'chev--dark'); next.classList.add('chev', 'chev--r', 'chev--dark');
-    let pos = 0;
-    dots.innerHTML = Array.from({ length: last + 1 }, (_, i) => `<button type="button" aria-label="Відео ${i + 1}–${i + visible}"></button>`).join('');
-    function show(i) {
-      pos = (i + last + 1) % (last + 1);
-      const step = cards[1].offsetLeft - cards[0].offsetLeft;
-      track.style.transform = `translateX(${-pos * step}px)`;
-      [...dots.children].forEach((d, k) => d.setAttribute('aria-current', String(k === pos)));
+    let pos = n;
+    dots.innerHTML = orig.map((_, i) => `<button type="button" aria-label="Відео ${i + 1}"></button>`).join('');
+    const step = () => cards[1].offsetLeft - cards[0].offsetLeft;
+    function put(i, anim) {
+      pos = i;
+      track.style.transition = anim ? '' : 'none';
+      track.style.transform = `translateX(${-pos * step()}px)`;
+      if (!anim) void track.offsetWidth;
+      const k = ((pos % n) + n) % n;
+      [...dots.children].forEach((d, j) => d.setAttribute('aria-current', String(j === k)));
     }
+    function show(i) {
+      // fast clicks can outrun the reset: shift by one set first so the track never runs out of cards
+      if (i < 1 || i > 3 * n - 4) { const d = i < 1 ? n : -n; put(pos + d, false); i += d; }
+      put(i, true);
+    }
+    track.addEventListener('transitionend', e => {
+      if (e.target !== track || playing()) return;
+      if (pos >= 2 * n) put(pos - n, false); else if (pos < n) put(pos + n, false);
+    });
     const playing = () => !!track.querySelector('iframe');
     prev.addEventListener('click', () => { show(pos - 1); restart(); });
     next.addEventListener('click', () => { show(pos + 1); restart(); });
     prev.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); prev.click(); } });
     next.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); next.click(); } });
-    dots.addEventListener('click', e => { const d = e.target.closest('button'); if (d) { show([...dots.children].indexOf(d)); restart(); } });
+    dots.addEventListener('click', e => { const d = e.target.closest('button'); if (d) { show(n + [...dots.children].indexOf(d)); restart(); } });
     function play(card) {
       if (!card || card.querySelector('iframe')) return;
       cards.forEach(c => { if (c !== card && c.querySelector('iframe')) c.innerHTML = c.dataset.poster; });
@@ -540,6 +600,6 @@
     box.addEventListener('mouseenter', () => { hover = true; }); box.addEventListener('mouseleave', () => { hover = false; });
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .3 }).observe(box);
     function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !hover && !playing() && !document.hidden) show(pos + 1); }, 10000); }
-    show(0); restart();
+    put(n, false); addEventListener('resize', () => put(pos, false)); restart();
   })();
 })();

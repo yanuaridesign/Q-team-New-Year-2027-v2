@@ -66,12 +66,26 @@ def contour_shadows(html):
     return re.sub(r'<div class="[^"]*\sshadow-\[[^"]*"[^>]*>', fix, html)
 
 
+# Halimun capitals are PNGs cropped to the glyph; Figma places the text box, so the glyph
+# sits this far from the box corner (absoluteRenderBounds − absoluteBoundingBox).
+GLYPH_OFFSET = {'H.png': (4.36, -35.02), 'K.png': (-8.59, -67.71), 'B.png': (-3.36, -23.87),
+                'P.png': (5.72, -4.69), 'O.png': (2.87, -3.15), 'A.png': (1.96, -40.02)}
+
+
+def place_glyphs(html):
+    def fix(m):
+        dx, dy = GLYPH_OFFSET[m.group(1)]
+        return m.group(0).replace('display:block', f'display:block;margin:{dy}px 0 0 {dx}px')
+    return re.sub(r'<img src="assets/raster/(\w\.png)"[^>]*>', fix, html)
+
+
 def link(html, nid, href, label):
     return tag(html, nid, f'data-href="{href}" role="link" tabindex="0" aria-label="{label}"')
 
 
 def patch(slug, html):
     html = contour_shadows(html)
+    html = place_glyphs(html)
     # page background shows through, so the falling snow can sit behind every object
     html = html.replace('bg-[#fbfaf7] ', '', 1) if html.startswith('<div class="bg-[#fbfaf7] ') else html
     if slug == '01-hero':
@@ -79,6 +93,10 @@ def patch(slug, html):
         html = link(html, '36:1328', '#kviz', 'Залишити заявку')
         html = tag(html, '36:1329', 'data-href="#kviz"')
     elif slug == '05-syuzhety':
+        # photo keeps the Figma card proportion (426 × 200) at every width instead of a fixed 200 px height
+        old = '.qp__photo{position:relative;height:200px;'
+        assert old in html
+        html = html.replace(old, '.qp__photo{position:relative;aspect-ratio:426/200;height:auto;')
         # filters and «show more»: the grid grows or shrinks smoothly, new cards rise in one after another
         old = "    grid.innerHTML = list.slice(0,shown).map(card).join('');"
         assert old in html
