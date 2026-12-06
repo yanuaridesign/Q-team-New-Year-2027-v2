@@ -1,0 +1,55 @@
+/* Q-team · Новорічний корпоратив 2027 · каркас сторінки */
+:root { --z: 1; --bg: #fbfaf7; --ink: #0b0908; --pink: #ec187e; --lemon: #fdff83; }
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--ink); }
+body { font-family: 'Montserrat', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+.page { width: 100%; }
+.sec { position: relative; width: 100%; overflow: hidden; }
+/* each Figma frame is a 1920 px canvas zoomed to the window width */
+.frame { width: 1920px; position: relative; zoom: var(--z); }
+.frame img { user-select: none; }
+a.hotspot { position: absolute; display: block; z-index: 5; cursor: pointer; }
+a.hotspot:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+
+/* clickable Figma nodes */
+[data-href] { cursor: pointer; }
+[data-href]:focus-visible, [data-shorts]:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+[data-shorts="prev"], [data-shorts="next"] { cursor: pointer; transition: background-color .3s cubic-bezier(.22,1,.36,1); }
+[data-shorts="prev"]:hover, [data-shorts="next"]:hover { background: var(--lemon); }
+[data-shorts][aria-disabled="true"] { opacity: .35; cursor: default; }
+
+/* shorts slider · 3 cards of 330 px with the Figma gap */
+.shorts { overflow: hidden; }
+.shorts__track { display: flex; gap: 34.45px; height: 100%; transition: transform .5s cubic-bezier(.22,1,.36,1); }
+.short { position: relative; flex: 0 0 330.1px; height: 100%; padding: 0; border: 1px solid #000; border-radius: 3px;
+  background: #d9d9d9; overflow: hidden; cursor: pointer; }
+.short img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.short iframe { width: 100%; height: 100%; border: 0; display: block; background: #000; }
+.short__play { position: absolute; left: 50%; top: 50%; width: 84px; height: 84px; margin: -42px 0 0 -42px; border-radius: 50%;
+  background: var(--pink); box-shadow: 4px 3px 0 #000; transition: transform .3s cubic-bezier(.22,1,.36,1); }
+.short__play::after { content: ''; position: absolute; left: 33px; top: 26px; border-style: solid; border-width: 16px 0 16px 26px;
+  border-color: transparent transparent transparent #fff; }
+.short:hover .short__play { transform: scale(1.08); }
+.short:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+[data-shorts="dots"] button { width: 8.123px; height: 8.123px; padding: 0; border: 0; border-radius: 99px; background: #0b0908;
+  cursor: pointer; transition: width .3s cubic-bezier(.22,1,.36,1), background-color .3s; }
+[data-shorts="dots"] button[aria-current="true"] { width: 24.369px; background: #e72788; }
+
+/* quiz answers */
+.qopt { position: absolute; width: 255px; height: 360px; padding: 0; border: 0; background: none; cursor: pointer; z-index: 3; }
+.qopt__ring { position: absolute; left: -8px; top: -8px; width: 271px; height: 271px; border-radius: 50%;
+  border: 6px solid var(--pink); opacity: 0; transform: scale(.94); transition: opacity .3s, transform .5s cubic-bezier(.22,1,.36,1); }
+.qopt:hover .qopt__ring { opacity: .45; transform: scale(1); }
+.qopt[aria-pressed="true"] .qopt__ring { opacity: 1; transform: scale(1); }
+.qopt:focus-visible { outline: 3px solid var(--pink); outline-offset: 6px; border-radius: 12px; }
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .shorts__track { transition: none; } }
+
+/* hosts switcher */
+[data-host], .host-arrow { cursor: pointer; }
+[data-host] { transition: transform .5s cubic-bezier(.22,1,.36,1); }
+[data-host]:hover { transform: translateY(-6px); }
+[data-host]:focus-visible, .host-arrow:focus-visible { outline: 3px solid var(--pink); outline-offset: 4px; }
+.host-arrow::after { content: ''; position: absolute; left: 50%; top: 50%; width: 14px; height: 14px; margin: -7px 0 0 -4px;
+  border: solid #0b0908; border-width: 0 0 2.5px 2.5px; transform: rotate(45deg); }
+[data-node-id="106:713"].host-arrow::after { border-color: #fff; margin-left: -10px; transform: rotate(-135deg); }

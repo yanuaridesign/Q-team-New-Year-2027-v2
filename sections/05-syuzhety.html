@@ -1,0 +1,338 @@
+<!-- Q-team · Новорічний лендинг 2027 · блок «Популярні сюжети»
+     Самодостатній фрагмент: можна вставити в Tilda (блок T123) як є.
+     Дані всіх програм і сюжетів у масиві PLOTS нижче: тексти, учасники, фільтри, посилання, фото. -->
+<section class="qp" id="popular-plots" aria-labelledby="qp-title">
+  <div class="qp__in">
+    <header class="qp__head">
+      <h2 class="qp__title" id="qp-title">Популярні сюжети</h2>
+
+    <div class="qp__filters" role="group" aria-label="Фільтри сюжетів">
+      <div class="qp__dd" data-group="occasion" data-label="Привід"></div>
+      <div class="qp__dd" data-group="type" data-label="Формат"></div>
+      <div class="qp__dd" data-group="size" data-label="Кількість"></div>
+      <div class="qp__dd" data-group="time" data-label="Тривалість"></div>
+      <button class="qp__reset" type="button" hidden>Скинути</button>
+    </div>
+    </header>
+
+    <div class="qp__grid"></div>
+
+    <div class="qp__empty" hidden>
+      <p>Під такий запит готового сюжету немає, але ми зберемо його під вашу команду.</p>
+      <a class="qp__cta" href="#kviz">Підібрати сюжет</a>
+    </div>
+
+    <div class="qp__foot">
+      <button class="qp__more" type="button" hidden></button>
+      <a class="qp__cta" href="#kviz">Підібрати під мою команду</a>
+    </div>
+  </div>
+
+  <div class="qp__modal" hidden>
+    <div class="qp__dialog" role="dialog" aria-modal="true" aria-labelledby="qp-m-title">
+      <button class="qp__close" type="button" aria-label="Закрити">×</button>
+      <div class="qp__m-photo"></div>
+      <div class="qp__m-body">
+        <h3 class="qp__m-title" id="qp-m-title"></h3>
+        <div class="qp__meta qp__m-meta"></div>
+        <p class="qp__m-text"></p>
+        <div class="qp__actions"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+.qp,.qp__modal{--bg:#d3086a;--card:#fff;--ink:#0b0908;--gray:#6b6661;--tag:#efede8;--pink:#ec187e;--lemon:#fdff83}
+.qp{
+  background:var(--bg);color:var(--ink);font-family:Montserrat,Arial,sans-serif;padding:100px 0}
+.qp *{box-sizing:border-box}
+.qp__in{max-width:1800px;margin:0 auto;padding:0 60px}
+.qp__head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px 40px;flex-wrap:wrap;margin-bottom:40px}
+.qp__title{margin:0;font-weight:700;font-size:clamp(36px,4.6vw,75px);line-height:1;text-transform:uppercase;color:var(--lemon)}
+.qp__filters{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-end;gap:12px;margin-left:auto}
+.qp__dd{position:relative}
+.qp__dd:nth-last-of-type(-n+2) .qp__menu{left:auto;right:0}
+.qp__trigger{display:flex;align-items:center;gap:12px;font:600 16px/1.2 Montserrat,Arial,sans-serif;color:var(--ink);background:var(--card);
+  border:1.5px solid transparent;border-radius:999px;padding:16px 20px 16px 24px;cursor:pointer;white-space:nowrap;transition:border-color .2s,background .2s,color .2s}
+.qp__trigger:hover{border-color:var(--ink)}
+.qp__trigger svg{flex:none;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.qp__trigger[aria-expanded="true"] svg{transform:rotate(180deg)}
+.qp__trigger.is-set{background:var(--ink);color:#fff}
+.qp__trigger.is-set path{stroke:#fff}
+.qp__menu{position:absolute;top:calc(100% + 8px);left:0;z-index:30;min-width:280px;background:var(--card);border:1.5px solid var(--ink);
+  border-radius:16px;padding:8px;box-shadow:6px 6px 0 var(--ink)}
+.qp__opt{display:flex;align-items:center;gap:12px;padding:12px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:600;white-space:nowrap}
+.qp__opt:hover{background:var(--tag)}
+.qp__opt input{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;margin:0;border:1.5px solid var(--ink);border-radius:4px;background:#fff;cursor:pointer}
+.qp__opt input:checked{background:var(--pink) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath d='M1 5l3.5 3.5L11 1' fill='none' stroke='%23fdff83' stroke-width='2.2'/%3E%3C/svg%3E") no-repeat center;border-color:var(--pink)}
+.qp__reset{font:600 16px/1 Montserrat,Arial,sans-serif;color:var(--ink);background:none;border:0;padding:16px 8px;cursor:pointer;text-decoration:underline;text-underline-offset:4px}
+.qp__trigger:focus-visible,.qp__opt input:focus-visible,.qp__reset:focus-visible,.qp__link:focus-visible,.qp__pick:focus-visible,.qp__close:focus-visible,.qp__photo:focus-visible,.qp__more:focus-visible,.qp__cta:focus-visible,.qp__card:focus-visible{outline:3px solid var(--lemon);outline-offset:3px}
+.qp__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:1fr;gap:24px;margin-top:8px}
+.qp__card{display:flex;flex-direction:column;gap:16px;background:var(--card);border-radius:8px;overflow:hidden;color:inherit}
+.qp__photo{position:relative;height:200px;flex:none;overflow:hidden;background:var(--tag)}
+.qp__photo img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.qp__card:hover .qp__photo img{transform:scale(1.04)}
+.qp__photo{cursor:pointer}
+.qp__badge{position:absolute;left:12px;top:12px;background:var(--pink);color:var(--lemon);font-size:13px;font-weight:700;
+  text-transform:uppercase;padding:8px 12px;border-radius:999px}
+.qp__name{margin:0;font-size:24px;line-height:1.2;font-weight:700}
+.qp__body{display:flex;flex-direction:column;gap:12px;flex:1;padding:4px 16px 16px}
+.qp__meta{display:flex;flex-wrap:wrap;gap:6px}
+.qp__meta span{font-size:13px;font-weight:600;background:var(--tag);border-radius:999px;padding:7px 12px}
+.qp__desc{margin:0;font-size:16px;line-height:1.55;font-weight:500;color:var(--gray)}
+.qp__actions{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-top:auto;padding-top:4px}
+.qp__link{font:700 16px/1 Montserrat,Arial,sans-serif;color:var(--pink);background:none;border:0;padding:0;cursor:pointer;text-decoration:none}
+.qp__link:hover{text-decoration:underline;text-underline-offset:4px}
+.qp__pick{display:inline-block;font:700 16px/1 Montserrat,Arial,sans-serif;background:var(--tag);color:var(--gray);text-decoration:none;
+  padding:12px 20px;border-radius:3px;box-shadow:3px 3px 0 transparent;transition:background .2s,color .2s,box-shadow .2s}
+/* активна: наведення або вже обраний сюжет */
+.qp__pick:hover,.qp__pick.is-chosen{background:var(--pink);color:var(--lemon);box-shadow:3px 3px 0 var(--ink)}
+.qp__modal{position:fixed;inset:0;z-index:9999;background:rgba(11,9,8,.6);display:flex;align-items:center;justify-content:center;padding:24px}
+.qp__dialog{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:32px;width:100%;max-width:1040px;max-height:calc(100vh - 48px);overflow:auto;
+  background:var(--card);border-radius:8px;padding:24px;font-family:Montserrat,Arial,sans-serif;color:var(--ink)}
+.qp__m-photo{border-radius:4px;overflow:hidden;background:var(--tag);aspect-ratio:4/3}
+.qp__m-photo img{width:100%;height:100%;object-fit:cover;display:block}
+.qp__m-body{display:flex;flex-direction:column;gap:16px;padding:8px 24px 8px 0}
+.qp__m-title{margin:0;font-size:36px;line-height:1.1;font-weight:700}
+.qp__m-text{margin:0;font-size:16px;line-height:1.6;font-weight:500;color:var(--gray)}
+.qp__close{position:absolute;right:12px;top:8px;font:500 36px/1 Montserrat,Arial,sans-serif;background:none;border:0;cursor:pointer;color:var(--ink);padding:4px 8px}
+.qp__foot{display:flex;justify-content:flex-end;align-items:center;gap:24px;margin-top:56px;flex-wrap:wrap}
+.qp__more{font:700 18px/1 Montserrat,Arial,sans-serif;background:var(--card);color:var(--ink);border:1.5px solid var(--ink);
+  border-radius:999px;padding:20px 32px;cursor:pointer}
+.qp__more:hover{background:var(--ink);color:#fff}
+.qp__cta{display:inline-block;background:var(--lemon);color:var(--ink);font:700 24px/1 Montserrat,Arial,sans-serif;text-decoration:none;
+  padding:22px 36px;border-radius:3px;box-shadow:6px 6px 0 var(--ink);transition:transform .2s,box-shadow .2s}
+.qp__cta:hover{transform:translate(3px,3px);box-shadow:3px 3px 0 var(--ink)}
+.qp [hidden],.qp__modal[hidden],.qp__modal [hidden]{display:none!important}
+.qp__modal *{box-sizing:border-box}
+.qp__empty{padding:48px 0;display:flex;flex-direction:column;align-items:flex-start;gap:24px}
+.qp__empty p{margin:0;font-size:20px;font-weight:600;max-width:640px}
+@media (max-width:1280px){.qp__grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:960px){.qp{padding:64px 0}.qp__in{padding:0 20px}.qp__grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .qp__trigger{padding:14px 16px 14px 20px}.qp__filters{justify-content:flex-start;margin-left:0}.qp__dd:last-of-type .qp__menu{left:auto;right:0}}
+@media (max-width:760px){.qp__dialog{grid-template-columns:1fr;gap:16px;padding:16px}.qp__m-body{padding:0}.qp__m-title{font-size:28px}}
+@media (max-width:600px){.qp__grid{grid-template-columns:1fr}.qp__dd{flex:1 1 auto}.qp__trigger{width:100%;justify-content:space-between}.qp__menu{min-width:0;right:0}.qp__cta{font-size:18px;width:100%;text-align:center}.qp__more{width:100%}}
+@media (prefers-reduced-motion:reduce){.qp *{transition:none!important}}
+</style>
+
+<script>
+(function(){
+  // ---------- Дані ----------
+  // occasion: ny = Новорічний корпоратив, tb = Тімбілдинг, bd = День народження
+  // type: detective = Детектив, active = Активна гра, quiz = Квіз, online = Онлайн
+  // min/max: кількість учасників; null = без обмеження (у фільтрі підходить завжди)
+  var SMART = 'https://q-team.events/new-year-smart-teambuilding#rec1526868971';
+  var PLOTS = [
+    {name:'Різдвяний детектив', badge:'Хіт', occasion:['ny'], type:['detective','online'], min:7, max:null, time:'1,5–2 год',
+     desc:'У дусі «Дістати ножі»: Різдво зібрало сім’ю, де роками тривали чвари. Але не всім до душі це хитке перемир’я.',
+     more:'Сценарій у дусі фільму «Дістати ножі» стане головною інтригою вечора. Це Різдво зібрало разом сім’ю, де вже не перший рік точилися суперечки та чвари. Але дух Різдва, здавалося, змінив ситуацію на краще: помирилися старі друзі, приїхали давні родичі, яких не вдавалося знайти останні 20 років. Зранку в будинку лунав дитячий сміх, у повітрі стояв аромат яблучних пирогів. Але, здається, не всім припало до душі це хитке перемир’я.',
+     url:SMART, img:'https://static.tildacdn.net/tild3232-3536-4062-b937-396634643130/photo_2023-03-14_225.jpg'},
+    {name:'Ставки зроблено', badge:'Хіт', occasion:['ny','tb'], type:['active'], min:20, max:150, time:'2,5–3 год', lang:'UA / EN',
+     desc:'Щомісячний раут у казино гангстерського П’єрмонту. Мафія б’ється за сфери впливу. Доведіть, що це ваше місто!',
+     more:'Ласкаво просимо до П’єрмонту, міста гангстерів! Ви гості щомісячного рауту в казино. Елегантні дами роблять свої ставки. Старійшини міста продають і купують друзів. Прибуткові заклади змінюють власників. Мафія б’ється за сфери впливу. Приєднуйтеся до впливової сім’ї і доведіть, що це ваше місто!',
+     url:SMART, img:'https://static.tildacdn.net/tild3834-3636-4939-a364-663832353630/26216154233_37aaee76.jpg'},
+    {name:'Спіритичний сеанс', badge:'Хіт', occasion:['tb','bd'], type:['detective','online'], min:7, max:null, time:'1,5–2 год', lang:'UA / EN',
+     desc:'Лондонський туман, загибель лорда Корнуелла і медіум, який допоможе поговорити з духом покійного.',
+     more:'Лондон. Знамениті тумани огорнули садибу багатого промисловця лорда Корнуелла. Учора ввечері він випав із вікна. Вбивство чи самогубство? Поліція затримала підозрюваних, але доказів замало, фактично немає. Детективи вирішують звернутися до медіума й поговорити з духом покійного. Ви запрошені на спіритичний сеанс! Займайте свої місця та готуйтеся дізнатися страшну таємницю…',
+     url:SMART, img:'https://static.tildacdn.net/tild6663-3364-4262-a363-396236623065/photo.jpg'},
+    {name:'Капсула часу', badge:'Хіт', occasion:['ny','tb'], type:['online'], min:7, max:null, time:'2,5–5 год',
+     desc:'Згадуємо рік, дякуємо одне одному й запечатуємо послання собі в майбутнє. Капсулу відкриваємо разом через пів року.',
+     url:'https://q-team.events/new-year-kapsula-chasu', img:'https://static.tildacdn.net/tild6631-3266-4366-a436-366433663765/time_capsule.png'},
+    {name:'Елітарний квіз', badge:'Хіт', occasion:['ny','tb'], type:['quiz','online'], min:4, max:null, time:'1,5–2 год',
+     desc:'Відеопитання від знавців «Що? Де? Коли?» і зірок, трьома мовами. У легкому стилі або Black Tie з Олексієм Самульовим.',
+     more:'Сьогодні дзиґа покаже, наскільки важлива командна робота, націленість на розвиток і вміння чути одне одного. Усього хвилина на обговорення питання та основні правила перемоги: говорити надто багато означає гаяти час, надто мало означає втрачати ідею. Команда відповідальна за результат так само, як і капітан, а лідер має чути кожного. Не бійтеся висловлювати дивні версії: одна з них може привести до перемоги. Інтелект важливий, але гнучкість розуму ще важливіша.',
+     url:'https://q-team.events/quiz', img:'https://static.tildacdn.net/tild3233-3932-4661-a661-366265393036/24.png'},
+    {name:'Форт Боярд', badge:'Хіт', occasion:['ny','tb','bd'], type:['active'], min:5, max:null, time:'1,5–6 год', where:'На нашій локації',
+     desc:'Ліцензійне квест-шоу на 400 м²: 11 тонн механізмів, Метр Тіней, загадки Старця Фура і скриня золота.',
+     url:'https://q-team.events/fort', img:'https://static.tildacdn.net/tild3339-3164-4532-a566-613137396362/002A4214.jpeg'},
+    {name:'Секретна вечірка', occasion:['ny','tb'], type:['active'], min:30, max:200, time:'1,5–2,5 год', lang:'UA / EN',
+     desc:'Клуб мільйонерів, ченці Шаоліня і вільні художники на відкритті Парку розваг. І змова космічного масштабу.',
+     more:'Клуб мільйонерів, монахи Шаоліню та вільні художники: що може зібрати їх разом? Відкриття міжнародного Парку Розваг! Гостям доведеться спілкуватися, фліртувати, грати в оригінальні ігри і зіткнутися зі змовою космічного масштабу. Готуйтеся почути головний секрет: на вечірку проникли інопланетяни…',
+     url:SMART, img:'https://static.tildacdn.net/tild3432-6439-4762-a265-356135363163/48310564582_69b74735.jpg'},
+    {name:'Стаємо на крило', occasion:['ny','tb'], type:['quiz','detective','online'], min:10, max:500, time:null,
+     desc:'Церемонія подяки, квіз «Вірю-не вірю», рольова квесторія і запуск паперових літачків з бажаннями на новий рік.',
+     more:'Вчасне послання подяки та оптимізму перезавантажує команду. Залучає. Розчулює. Бадьорить. Задає настрій і заряджає спільно працювати на результат. Красиво висловлює подяку кожному в команді. Креативно, з козацьким драйвом та гумором воєнних часів віддає шану ЗСУ. А після цього розблоковує дозвіл на радість і занурює в цікаву гру активних та тихих колег, будь їх 10 чи 500.',
+     url:'https://q-team.events/new-year-smart-teambuilding', img:'https://static.tildacdn.net/tild3662-3733-4161-b833-643063303534/__.png'},
+    {name:'Онлайн-корпоратив у Zoom', occasion:['ny','tb'], type:['online','detective'], min:4, max:999, time:'1,5–2,5 год',
+     desc:'12+ рольових сюжетів у Zoom, Google Meet чи YouTube. Двома мовами, для команд з різних міст і країн.',
+     url:'https://q-team.events/zoomgame2027', img:'https://static.tildacdn.net/tild3661-6237-4534-a539-643165303935/Group_258.png'},
+    {name:'Відплата', occasion:['ny','tb','bd'], type:['detective','online'], min:4, max:200, time:'1,5–2 год',
+     desc:'Кримінальна квесторія в стилі GTA: банда шукає вкрадені картини й поліцейського агента серед своїх.',
+     more:'Ваша банда пограбувала будинок відомого колекціонера картин. Все йшло добре, але хтось здав вас: поліція з’явилася швидше, ніж очікувалося. Двоє поранені, одного вбито, ви ледве дісталися до схованки, а вкрадені картини зникли! Кожен щось приховує. Брешіть, погрожуйте, шантажуйте, блефуйте, але якщо банда не викриє поліцейського агента та не знайде картини, бос спустить з вас шкуру!',
+     url:'https://q-team.events/gta_mission_vidplata', img:'https://static.tildacdn.net/tild6636-6135-4732-b936-336261656266/photo.jpg'},
+    {name:'Зимовий детектив', occasion:['ny','bd'], type:['detective','online'], min:7, max:null, time:'1,5–2 год', lang:'UA / EN',
+     desc:'Санту заморозили, мішок з подарунками зник. Під підозрою Снігова королева, Йоулупуккі і навіть Снігова людина.',
+     more:'Санта-Клаус не приїде до дітей! Його підступно заморозили просто на конференції Нового року та Різдва, а мішок з подарунками таємниче зник. Кому вигідний злочин? Які таємниці приховує Снігова Королева? Хто такий Йоулупуккі? Як потоваришувати зі Сніговою людиною? Усе це у веселому різдвяному детективі!',
+     url:SMART, img:'https://static.tildacdn.net/tild6634-3836-4364-b933-646231333963/39391233300_a2bacece.jpg'},
+    {name:'Невідома планета', occasion:['tb'], type:['detective','online'], min:7, max:null, time:'1,5–2 год',
+     desc:'Зореліт «Гіперіон» розбився, ніхто нічого не пам’ятає, а капітана вбито стрілою. Хто полетить додому?',
+     more:'Космічна ера. На незнайомій планеті зазнав краху зореліт «Гіперіон». Ті, хто вцілів, приходять до тями й не пам’ятають про себе нічого: ні хто вони, ні звідки. У рубці знаходять капітана корабля, вбитого… стрілою? Вам доведеться з’ясувати правду про себе та інших, розкрити таємниці планети, вирішити, хто залишиться тут назавжди, а хто повернеться, і кому довірити корабель та свій порятунок.',
+     url:SMART, img:'https://static.tildacdn.net/tild6337-3934-4033-a265-316631306635/photo.jpg'},
+    {name:'Зимовий Орел і решка', occasion:['ny','tb'], type:['active'], min:10, max:null, time:'2–2,5 год',
+     desc:'Команди мандрують дев’ятьма країнами, здобувають візи й шукають ту саму пляшку зі 100 $.',
+     more:'Бразилія, Індія, США, Іспанія: куди ж ви потрапите цього разу? Ведучий розділить усіх учасників на команди, і кожна має відвідати 9 країн. У кожній країні команда отримає візу, якщо впорається із завданням. А ще в кожній країні захована та сама пляшка зі 100 $, і якщо пощастить її знайти, заробіток команди збільшиться. Золота карта дає бонусні гроші навіть за провалене завдання. Переможе найсильніший.',
+     url:SMART, img:'https://static.tildacdn.net/tild6638-3731-4734-a331-633364326636/photo_2022-12-09_153.jpeg'},
+    {name:'Заповіт Флінта', occasion:['tb','bd'], type:['detective','active'], min:8, max:33, time:'1,5–2 год',
+     desc:'Карибське море, 1784 рік. Два кораблі, скарби убитого Флінта і Чорна мітка для когось із гравців.',
+     more:'1784 рік. Острівець Сан-Андреас у Карибському морі. Два кораблі зустрілися в бухті тихого острова: капітани прибули сюди за скарбами убитого Флінта. Хто зможе відпливти назад, кого принесуть у жертву індіанці, а хто отримає Чорну мітку? Чи знайдеться заповітний скарб? Фінал залежить лише від дій гравців. Пригоди й полювання за скарбами поєднуються з детективною лінією.',
+     url:SMART, img:'https://static.tildacdn.net/tild3431-6433-4532-b534-646361656262/43465074110_48728290.jpg'},
+    {name:'Десь на дикому заході', occasion:['tb','bd'], type:['detective'], min:9, max:23, time:'2–3 год', lang:'UA / EN',
+     desc:'Пограбування потягу, перестрілки й таємна карта в містечку Бонанза. Один з найсильніших сюжетів квесторії.',
+     more:'Що коїться в маленькому містечку Бонанза?! Зухвале пограбування потягу, вбивство знаменитості, ліки від усіх хвороб, перестрілки ковбоїв з індіанцями. Ви братимете участь у перестрілках, шукатимете таємну карту, розгадуватимете загадки й насолоджуватиметеся атмосферою Дикого Заходу. Кожен герой яскравий, а інтрига залучає грати навіть інтровертів. Це один з найсильніших сюжетів квесторії, перевірений часом.',
+     url:SMART, img:'https://static.tildacdn.net/tild6131-3532-4736-b334-626266323964/DSC_5080.png'},
+    {name:'Мильна опера', occasion:['tb','bd'], type:['detective'], min:8, max:18, time:'2–3 год',
+     desc:'Мексиканські пристрасті на фазенді Ескабарів: таємні родинні зв’язки і стародавнє прокляття.',
+     more:'Гарячі мексиканські пристрасті розгортаються на фазенді Ескабарів. Сьогодні в одній кімнаті зібралися всі родичі дона Педро, який впав у кому за загадкових обставин. Ви дізнаєтеся все про таємні сімейні зв’язки заможної родини, розкриєте пікантні подробиці старих історій, почуєте приголомшливі заяви і навіть знімете стародавнє прокляття. Ласкаво просимо до «мильної» реальності!',
+     url:SMART, img:'https://static.tildacdn.net/tild3038-3761-4735-a235-323763363833/40205040503_173243b2.jpg'}
+  ];
+
+  var FILTERS = {
+    occasion:[['ny','Новорічний корпоратив'],['tb','Тімбілдинг'],['bd','День народження']],
+    type:[['detective','Детектив'],['active','Активна гра'],['quiz','Квіз'],['online','Онлайн']],
+    size:[['1-10','до 10 людей'],['10-30','10–30 людей'],['30-100','30–100 людей'],['100-9999','понад 100 людей']],
+    time:[['0-2','до 2 годин'],['2-3','2–3 години'],['3-99','понад 3 години']]
+  };
+  // Спершу 8 сюжетів, далі «Показати ще» по 8
+  function PAGE(){ return 8; }
+  try{ var MQ=window.matchMedia('(max-width:600px)'); if(MQ.addEventListener) MQ.addEventListener('change',function(){render();}); else MQ.addListener(function(){render();}); }catch(_){}
+
+  var root = document.getElementById('popular-plots');
+  if(!root) return;
+  var grid = root.querySelector('.qp__grid'), more = root.querySelector('.qp__more'),
+      empty = root.querySelector('.qp__empty'), modal = root.querySelector('.qp__modal');
+  // Модалка живе в body, щоб її не обрізали контейнери Tilda
+  document.body.appendChild(modal);
+  var state = {occasion:[], type:[], size:[], time:[], shown:0};
+
+  var CHEV = '<svg width="14" height="9" viewBox="0 0 14 9" aria-hidden="true"><path d="M1 1l6 6 6-6" fill="none" stroke="#0b0908" stroke-width="2"/></svg>';
+  var reset = root.querySelector('.qp__reset'), dds = [];
+
+  function closeAll(except){ dds.forEach(function(d){ if(d!==except){ d.menu.hidden=true; d.btn.setAttribute('aria-expanded','false'); } }); }
+
+  root.querySelectorAll('.qp__dd').forEach(function(box, i){
+    var g = box.dataset.group, label = box.dataset.label, id = 'qp-menu-'+g;
+    box.innerHTML = '<button class="qp__trigger" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="'+id+'"><span>'+label+'</span>'+CHEV+'</button>'+
+      '<div class="qp__menu" id="'+id+'" role="group" aria-label="'+label+'" hidden>'+
+      FILTERS[g].map(function(f){ return '<label class="qp__opt"><input type="checkbox" value="'+f[0]+'">'+f[1]+'</label>'; }).join('')+'</div>';
+    var d = {g:g, label:label, btn:box.querySelector('.qp__trigger'), menu:box.querySelector('.qp__menu')};
+    dds.push(d);
+    d.btn.addEventListener('click', function(){ var open=d.menu.hidden; closeAll(d); d.menu.hidden=!open; d.btn.setAttribute('aria-expanded', String(open)); });
+    d.menu.addEventListener('change', function(){
+      state[g] = [].slice.call(d.menu.querySelectorAll('input:checked')).map(function(x){return x.value;});
+      state.shown = 0; sync(); render();
+      track('plots_filter',{group:g,value:state[g].join(',')||'all'});
+    });
+  });
+  function sync(){
+    dds.forEach(function(d){
+      var names = FILTERS[d.g].filter(function(f){return state[d.g].indexOf(f[0])>-1;}).map(function(f){return f[1];});
+      d.btn.querySelector('span').textContent = !names.length ? d.label : names.length===1 ? names[0] : names[0]+' +'+(names.length-1);
+      d.btn.classList.toggle('is-set', names.length>0);
+      [].forEach.call(d.menu.querySelectorAll('input'), function(x){ x.checked = state[d.g].indexOf(x.value)>-1; });
+    });
+    reset.hidden = !(state.occasion.length||state.type.length||state.size.length||state.time.length);
+  }
+  reset.addEventListener('click', function(){ state.occasion=[];state.type=[];state.size=[];state.time=[];state.shown=0; sync(); render(); });
+  document.addEventListener('click', function(e){ if(!e.target.closest('.qp__dd')) closeAll(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeAll(); });
+
+  function any(arr, test){ return !arr.length || arr.some(test); }
+  function fits(p){
+    var min=p.min==null?1:p.min, max=p.max==null?9999:p.max;
+    return any(state.occasion, function(v){return p.occasion.indexOf(v)>-1;}) &&
+      any(state.type, function(v){return p.type.indexOf(v)>-1;}) &&
+      any(state.size, function(v){var r=v.split('-');return !(max<+r[0]||min>+r[1]);}) &&
+      any(state.time, function(v){var h=hours(p);if(!h)return true;var r=v.split('-');return h[0]===h[1]?(h[0]>=+r[0]&&h[0]<=+r[1]):(h[0]<+r[1]&&h[1]>+r[0]);});
+  }
+  // '1,5–2 год' -> [1.5, 2]; без тривалості (null) сюжет підходить під будь-який фільтр
+  function hours(p){
+    if(!p.time) return null;
+    var n=p.time.replace(/,/g,'.').match(/[\d.]+/g); if(!n) return null;
+    return [parseFloat(n[0]), parseFloat(n[n.length-1])];
+  }
+  function people(p){
+    if(p.min==null && p.max==null) return null;
+    if(p.max==null || p.max>=999) return 'від '+p.min+' осіб';
+    var a=p.max%10,b=p.max%100;
+    return p.min+'–'+p.max+((a>=2&&a<=4&&(b<12||b>14))?' особи':' осіб');
+  }
+  function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+
+  function meta(p){ return [people(p), p.time, p.type.indexOf('online')>-1?'Онлайн і наживо':(p.where||'Наживо'), p.lang].filter(Boolean); }
+  function ext(p){ return p.url.indexOf('q-team.events')<0; }
+  function actions(p, i, inModal){
+    var more = (p.more && !inModal) ?
+      '<button class="qp__link" type="button" data-open="'+i+'">Детальніше</button>' :
+      (p.url!==SMART ? '<a class="qp__link" href="'+esc(p.url)+'"'+(ext(p)?' target="_blank" rel="noopener"':'')+'>'+(inModal?'Сторінка програми':'Детальніше')+'</a>' : '');
+    return more+'<a class="qp__pick'+(p.name===chosen?' is-chosen':'')+'" href="#kviz" data-plot="'+esc(p.name)+'">Обрати</a>';
+  }
+  function card(p){
+    var i = PLOTS.indexOf(p);
+    var photoAttr = p.more ? ' role="button" tabindex="0" data-open="'+i+'" aria-label="'+esc(p.name)+': детальніше"' : '';
+    return '<article class="qp__card">'+
+      '<div class="qp__photo"'+photoAttr+'><img src="'+esc(p.img)+'" alt="" loading="lazy">'+
+      (p.badge?'<span class="qp__badge">'+esc(p.badge)+'</span>':'')+'</div>'+
+      '<div class="qp__body"><h3 class="qp__name">'+esc(p.name)+'</h3>'+
+      '<div class="qp__meta">'+meta(p).map(function(m){return '<span>'+esc(m)+'</span>';}).join('')+'</div>'+
+      '<p class="qp__desc">'+esc(p.desc)+'</p><div class="qp__actions">'+actions(p,i,false)+'</div></div></article>';
+  }
+
+  // ---------- Детальніше ----------
+  var lastFocus = null;
+  function openModal(i){
+    var p = PLOTS[i]; lastFocus = document.activeElement;
+    modal.querySelector('.qp__m-photo').innerHTML = '<img src="'+esc(p.img)+'" alt="">';
+    modal.querySelector('.qp__m-title').textContent = p.name;
+    modal.querySelector('.qp__m-meta').innerHTML = meta(p).map(function(m){return '<span>'+esc(m)+'</span>';}).join('');
+    modal.querySelector('.qp__m-text').textContent = p.more;
+    modal.querySelector('.qp__actions').innerHTML = actions(p,i,true);
+    modal.hidden = false; document.documentElement.style.overflow='hidden';
+    modal.querySelector('.qp__close').focus();
+    track('plots_open',{name:p.name});
+  }
+  function closeModal(){ if(modal.hidden) return; modal.hidden = true; document.documentElement.style.overflow=''; if(lastFocus) lastFocus.focus(); }
+  modal.addEventListener('click', function(e){ if(e.target===modal || e.target.closest('.qp__close')) closeModal(); });
+  document.addEventListener('keydown', function(e){ if(e.key==='Escape') closeModal(); });
+  root.addEventListener('click', function(e){ var o=e.target.closest('[data-open]'); if(o) openModal(+o.dataset.open); });
+  root.addEventListener('keydown', function(e){ var o=e.target.closest('.qp__photo[data-open]'); if(o && (e.key==='Enter'||e.key===' ')){ e.preventDefault(); openModal(+o.dataset.open); } });
+
+  // ---------- Обрати: передаємо сюжет у форму попапа ----------
+  // Скрипт сам додає в форму поле «Сюжет» і підпис «Ваш вибір: …».
+  // Якщо в Tilda-формі вже є приховане поле з назвою «Сюжет», заповнюється воно.
+  var chosen = '';
+  function applyChoice(){
+    document.querySelectorAll('.t-popup form, .t706 form, form.t-form').forEach(function(form){
+      var inp = form.querySelector('input[name="Сюжет"]');
+      if(!inp && chosen){ inp=document.createElement('input'); inp.type='hidden'; inp.name='Сюжет'; form.appendChild(inp); }
+      if(inp) inp.value = chosen;
+      var note = form.querySelector('.qp-choice');
+      if(!note && chosen){ note=document.createElement('p'); note.className='qp-choice';
+        note.style.cssText='margin:0 0 16px;font:600 16px/1.4 Montserrat,Arial,sans-serif;color:#0b0908;background:#fdff83;padding:12px 16px;border-radius:3px';
+        form.insertBefore(note, form.firstChild); }
+      if(note){ note.hidden = !chosen; note.textContent = chosen ? 'Ваш вибір: '+chosen : ''; }
+    });
+  }
+  document.addEventListener('click', function(e){
+    var a = e.target.closest('a[href="#kviz"]'); if(!a) return;
+    chosen = a.dataset.plot || '';
+    document.querySelectorAll('.qp__pick').forEach(function(b){ b.classList.toggle('is-chosen', !!chosen && b.dataset.plot===chosen); });
+    if(chosen){ track('plots_pick',{name:chosen}); closeModal(); }
+    applyChoice(); setTimeout(applyChoice,150); setTimeout(applyChoice,600);
+  }, true);
+
+  function render(){
+    var list = PLOTS.filter(fits);
+    var shown = Math.max(state.shown, PAGE());
+    grid.innerHTML = list.slice(0,shown).map(card).join('');
+    empty.hidden = list.length>0;
+    var left = list.length-shown;
+    more.hidden = left<=0;
+    more.textContent = 'Показати ще '+Math.min(left,PAGE());
+  }
+  more.addEventListener('click', function(){ state.shown=Math.max(state.shown,PAGE())+PAGE(); render(); });
+
+  function track(ev,data){ try{ (window.dataLayer=window.dataLayer||[]).push(Object.assign({event:ev},data)); }catch(_){} }
+  render();
+})();
+</script>
