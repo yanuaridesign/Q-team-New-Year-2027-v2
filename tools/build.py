@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parent.parent
 # slug, height of the Figma frame (px), anchor id
 SECTIONS = [
     ('01-hero', 1030, 'top'),
-    ('02-vam-do-nas', 2323, 'pro-nas'),
+    ('02-vam-do-nas', 2030, 'pro-nas'),
     ('03-yak-proyde', 1123, 'programa'),
     ('04-kviz', 924, 'kviz'),
     ('05-syuzhety', 0, 'syuzhety'),       # live block, own height

@@ -53,6 +53,14 @@
       labels: ['36:1322', '36:1323', '36:1324', '36:1325'].flatMap(id => boxes($(id))),
     };
     const all = Object.values(groups).flat().filter(Boolean);
+    // a zoomed photo grows towards the middle of the screen, so the frame's edge never cuts it
+    const frameEl = tree.closest('.frame');
+    photos.forEach(p => p.addEventListener('mouseenter', () => {
+      const f = frameEl.getBoundingClientRect(), r = p.getBoundingClientRect();
+      const ox = clamp((r.left - f.left) / Math.max(1, f.width - r.width), 0, 1);
+      const oy = clamp((r.top - f.top) / Math.max(1, Math.min(f.bottom, innerHeight) - f.top - r.height), 0, 1);
+      p.style.transformOrigin = `${(ox * 100).toFixed(1)}% ${(oy * 100).toFixed(1)}%`;
+    }));
     if (reduce) { tree.classList.add('tree-ready'); return; }
     photos.forEach(p => p.classList.add('intro-wait'));
     all.forEach(el => el.classList.add('intro-wait'));
@@ -143,20 +151,22 @@
     const sec = document.getElementById('pro-nas'); if (!sec) return;
     const frame = sec.querySelector('.frame');
     const hole = $('106:22'), photo = $('106:7'), old = $('106:88');
-    const X0 = 760, Y0 = 393.6, X1 = 849.45, Y1 = 1445, W = 400, H = 496;
+    // Figma 36:1753: the stamp starts in the benefits grid and lands in the hole of the middle photo
+    const X0 = 829, Y0 = 384.6, X1 = 674.71, Y1 = 1223.84, W = 400, H = 496;
+    const PX = 349.7, PY = 1151.74, PW = 1220.59, PH = 742.53, IH = PW * 869.65 / 1220.59;   // middle photo, image covers it
     const st = document.createElement('div');
     st.className = 'mstamp';
     st.style.cssText = `left:${X0}px;top:${Y0}px;width:${W}px;height:${H}px`;
-    st.innerHTML = `<div class="mstamp__ph" style="background-position:${-(X1 - 60)}px ${-(Y1 - 1185.5 + 93.75)}px"></div>`;
+    st.innerHTML = `<div class="mstamp__ph" style="background-size:${PW}px ${IH}px;background-position:${-(X1 - PX)}px ${-(Y1 - PY + (IH - PH) / 2)}px"></div>`;
     frame.firstElementChild.appendChild(st);
     old.style.display = 'none';
-    let page = 0, per = 1, y = 0, landedAt = false;
+    let page = 0, y = 0, landedAt = false;
 
     onFrame.push(force => {
       if (!force && Math.abs(target() - y) < .3) return;
       y += (target() - y) * (reduce ? 1 : .18);
       if (Math.abs(target() - y) < .5) y = target();
-      const off = page > 0 || per > 1, p = y / (Y1 - Y0), landed = p === 1 && !off;
+      const off = page > 0, p = y / (Y1 - Y0), landed = p === 1 && !off;
       const rot = 3 * (1 - p) - Math.sin(p * Math.PI) * 4 * (1 - p);
       const sc = p > .9 ? 1 + (1 - p) * .4 : 1;
       st.style.transform = `translate(${(X1 - X0) * p}px,${y}px) rotate(${rot}deg) scale(${sc})`;
@@ -172,46 +182,43 @@
       return t > Y1 - Y0 - 30 ? Y1 - Y0 : t; // the last few pixels click into the hole
     }
 
-    // gallery: 1, 2, 3 or 4 photos at a time in the same 1800 × 1095 window
-    photo.innerHTML = '<div class="gal"></div>';
-    const gal = photo.firstChild;
-    const LAYOUT = { 1: 'g1', 2: 'g2', 3: 'g3', 4: 'g4' };
-    const prev = $('106:9'), next = $('106:21'), dots = $('106:10'), bar = $('106:8');
-    prev.classList.add('chev', 'chev--l'); next.classList.add('chev', 'chev--r');
-    const zOut = document.createElement('div'), zIn = document.createElement('div'), count = document.createElement('p');
-    zOut.className = 'galbtn galbtn--minus'; zIn.className = 'galbtn galbtn--plus'; count.className = 'galcount';
-    bar.append(count, zOut, zIn);
-    const pages = () => Math.ceil(PHOTOS.length / per);
-    function draw(dir) {
-      const pg = document.createElement('div');
-      pg.className = 'gal__page ' + LAYOUT[per];
-      PHOTOS.slice(page * per, page * per + per).forEach(src => {
-        const im = new Image(); im.src = src; im.alt = 'Корпоратив Q-team'; im.decoding = 'async'; pg.appendChild(im);
+    // gallery as in Figma: a big photo in the middle, the previous and the next one peeking in from the sides.
+    // Every photo slides to its new place and size, so the next one visibly grows into the middle.
+    const SLOT = { '-3': [-2800, 1211.46, 1024.26, 623.09], '-2': [-1750, 1211.46, 1024.26, 623.09], '-1': [-699.8, 1211.46, 1024.26, 623.09],
+      '0': [PX, PY, PW, PH], '1': [1595.5, 1211.46, 1024.26, 623.09], '2': [2645, 1211.46, 1024.26, 623.09], '3': [3700, 1211.46, 1024.26, 623.09] };
+    photo.style.display = 'none';
+    const root = frame.firstElementChild, N = PHOTOS.length, mod = i => ((i % N) + N) % N;
+    const prev = $('106:9'), next = $('106:21'), dots = $('106:10');
+    prev.classList.add('chev', 'chev--l', 'chev--dark'); next.classList.add('chev', 'chev--r', 'chev--dark');
+    const live = new Map();
+    const put = (el, k) => { const [x, y2, w, h] = SLOT[k]; Object.assign(el.style, { left: x + 'px', top: y2 + 'px', width: w + 'px', height: h + 'px', zIndex: k === 0 ? 3 : 2 }); el.classList.toggle('is-mid', k === 0); };
+    function layout(d) {
+      const want = new Map();
+      for (let k = -2; k <= 2; k++) want.set(mod(page + k), k);
+      want.forEach((k, idx) => {
+        let el = live.get(idx);
+        if (!el) {
+          el = document.createElement('div'); el.className = 'gslide';
+          el.innerHTML = `<img src="${PHOTOS[idx]}" alt="Корпоратив Q-team" decoding="async">`;
+          el.style.transition = 'none'; put(el, String(d ? Math.max(-3, Math.min(3, k + d)) : k));
+          root.insertBefore(el, hole); live.set(idx, el); void el.offsetWidth; el.style.transition = '';
+        }
+        put(el, String(k));
       });
-      const olds = [...gal.children];
-      gal.appendChild(pg);
-      if (!reduce && dir !== undefined) {
-        pg.animate([{ opacity: 0, transform: `translateX(${dir * 60}px) scale(1.02)` }, { opacity: 1, transform: 'none' }], { duration: 700, easing: EASE });
-        olds.forEach(o => o.animate([{ opacity: 1 }, { opacity: 0, transform: `translateX(${-dir * 40}px) scale(.98)` }], { duration: 500, easing: EASE, fill: 'forwards' }).onfinish = () => o.remove());
-      } else olds.forEach(o => o.remove());
-      const n = pages(), k = n > 1 ? Math.round(page / (n - 1) * 9) : 0;
-      [...dots.children].forEach((d, i) => d.classList.toggle('is-on', i === k));
-      const first = page * per + 1, last = Math.min(PHOTOS.length, first + per - 1);
-      count.textContent = (per > 1 ? `${first}–${last}` : String(first).padStart(2, '0')) + ' / ' + PHOTOS.length;
-      zOut.setAttribute('aria-disabled', String(per === 4)); zIn.setAttribute('aria-disabled', String(per === 1));
+      live.forEach((el, idx) => { if (!want.has(idx)) { put(el, String(d > 0 ? -3 : 3)); live.delete(idx); setTimeout(() => el.remove(), 950); } });
+      const k = Math.round(page / (N - 1) * 9);
+      [...dots.children].forEach((dd, i) => dd.classList.toggle('is-on', i === k));
       dirty = true;
     }
-    const go = d => { page = (page + d + pages()) % pages(); draw(d); };
-    button(prev, 'Попередні фото', () => go(-1));
-    button(next, 'Наступні фото', () => go(1));
-    function zoom(n) { if (n < 1 || n > 4 || n === per) return; const first = page * per; per = n; page = Math.floor(first / per); draw(0); }
-    button(zOut, 'Показати більше фото за раз', () => zoom(per + 1));
-    button(zIn, 'Показати менше фото за раз', () => zoom(per - 1));
-    [...dots.children].forEach((d, i) => button(d, `Фото ${i + 1}`, () => { const p = Math.round(i / 9 * (pages() - 1)); const dir = Math.sign(p - page); page = p; draw(dir); }));
+    const go = d => { page = mod(page + d); layout(d); };
+    button(prev, 'Попереднє фото', () => go(-1));
+    button(next, 'Наступне фото', () => go(1));
+    [...dots.children].forEach((dd, i) => button(dd, `Фото ${i + 1}`, () => { const p = Math.round(i / 9 * (N - 1)); const d = Math.sign(p - page); page = p; layout(d); }));
+    root.addEventListener('click', e => { const sl = e.target.closest('.gslide'); if (!sl || sl.classList.contains('is-mid')) return; go(sl.getBoundingClientRect().left > innerWidth / 2 ? 1 : -1); });
     let x0 = null;
-    photo.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
-    photo.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); });
-    draw();
+    root.addEventListener('touchstart', e => { if (e.target.closest('.gslide')) x0 = e.touches[0].clientX; }, { passive: true });
+    root.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) go(dx < 0 ? 1 : -1); });
+    layout(0);
   })();
 
   /* ---------- 03 · programme: the row near the middle of the screen opens, like an accordion ---------- */
@@ -225,14 +232,14 @@
       'Часто найемоційніший момент вечора, коли обіймаються й не стримують сліз. «Дрібнички, що надихають»: анонімні відповіді колег на великому екрані. «Три подяки»: кожен дякує трьом колегам за конкретний вчинок',
       'Послання собі й команді, які відкриєте разом через пів року',
     ];
-    // one stamp per row, as in Figma «повний текст для всіх пунктів»: own photo and colour, own tilt.
-    // Each stands where it leaves the open row readable: beside a short title, above or below a long one.
+    // one stamp per row, as in Figma «повний текст для всіх пунктів»: own photo, colour and tilt.
+    // The stamp sits on the open row's line, between the title and the description; a long title gets a smaller stamp.
     const STAMPS = [
-      { ph: 'assets/acc/a1.webp', col: '#4635c9', x: 900, rot: -6, at: 'below' },
-      { ph: null, col: '#ec187e', x: 760, rot: 4.5, at: 'beside' },
-      { ph: 'assets/acc/a3.webp', col: '#ec187e', x: 975, rot: -7.4, at: 'above' },
-      { ph: 'assets/acc/a4.webp', col: '#4635c9', x: 870, rot: 3.2, at: 'above' },
-      { ph: 'assets/acc/a5.webp', col: '#ec187e', x: 990, rot: -4, at: 'above' },
+      { ph: 'assets/acc/a1.webp', col: '#4635c9', rot: -6 },
+      { ph: null, col: '#ec187e', rot: 4.5 },
+      { ph: 'assets/acc/a3.webp', col: '#ec187e', rot: -7.4 },
+      { ph: 'assets/acc/a4.webp', col: '#4635c9', rot: 3.2 },
+      { ph: 'assets/acc/a5.webp', col: '#ec187e', rot: -4 },
     ];
     const list = $('106:395'), orig = $('106:446'), fortImg = $('106:448').querySelector('img');
     orig.style.display = 'none';
@@ -248,18 +255,31 @@
     });
     const stamps = STAMPS.map((d, i) => {
       const el = document.createElement('div'); el.className = 'astamp'; el.setAttribute('aria-hidden', 'true');
-      el.style.left = d.x + 'px'; el.style.setProperty('--rot', d.rot + 'deg'); el.style.setProperty('--col', d.col);
+      el.style.setProperty('--rot', d.rot + 'deg'); el.style.setProperty('--col', d.col);
       el.style.zIndex = 3 + i;
       el.innerHTML = '<span class="astamp__edge"></span><span class="astamp__ph"><img alt="" decoding="async"></span>';
       const img = el.querySelector('img');
       if (d.ph) img.src = d.ph; else { img.src = fortImg.getAttribute('src'); img.className = fortImg.getAttribute('class'); }
       list.appendChild(el); return el;
     });
+    const DESC = 1284, GAP = 28, BULGE = 18, SW = 271.1, SH = 342.2;
     function place() {
-      stamps.forEach((el, i) => {
-        const r = rows[i], at = STAMPS[i].at;
-        el.style.top = (at === 'below' ? r.offsetTop + r.offsetHeight - 22
-          : at === 'above' ? r.offsetTop + 22 - 342 : r.offsetTop + r.offsetHeight / 2 - 171) + 'px';
+      const lb = list.getBoundingClientRect(), z = lb.width / 1800;
+      parts.forEach((p, i) => {
+        const r = rows[i], t = r.querySelector('.acc__title'), rg = document.createRange();
+        rg.selectNodeContents(t);
+        const tr = rg.getBoundingClientRect(), ts0 = new DOMMatrix(getComputedStyle(t).transform).a || 1;
+        const x0 = (tr.left - lb.left) / z, w = (tr.width / z) / ts0;          // title text at scale 1
+        const room = DESC - BULGE - GAP - (x0 + w);                            // free width after the title
+        const sc = Math.max(.62, Math.min(.92, (room - GAP) / SW));
+        const ts = Math.max(1, Math.min(1.17, (DESC - BULGE - GAP * 2 - SW * sc - x0) / w));
+        r.style.setProperty('--ts', ts.toFixed(3));
+        const sw = SW * sc, left = Math.min(DESC - BULGE - sw, x0 + w * ts + GAP + BULGE);
+        const cy = r.offsetTop + r.offsetHeight / 2, sh = SH * sc;
+        const top = Math.min(cy - sh / 2, list.offsetHeight - sh - 24);          // never over the timeline below, tilt included
+        const el = stamps[i];
+        el.style.left = (left + sw / 2 - SW / 2) + 'px'; el.style.top = (top + sh / 2 - SH / 2) + 'px';
+        el.style.setProperty('--sc', sc.toFixed(3));
       });
     }
     let cur = -1, lock = 0;

@@ -69,14 +69,27 @@ def contour_shadows(html):
 # Halimun capitals are PNGs cropped to the glyph; Figma places the text box, so the glyph
 # sits this far from the box corner (absoluteRenderBounds − absoluteBoundingBox).
 GLYPH_OFFSET = {'H.png': (4.36, -35.02), 'K.png': (-8.59, -67.71), 'B.png': (-3.36, -23.87),
-                'P.png': (5.72, -4.69), 'O.png': (2.87, -3.15), 'A.png': (1.96, -40.02)}
+                'P.png': (14.0, -4.69), 'O.png': (2.87, -3.15), 'A.png': (1.96, -40.02)}
 
 
 def place_glyphs(html):
     def fix(m):
         dx, dy = GLYPH_OFFSET[m.group(1)]
-        return m.group(0).replace('display:block', f'display:block;margin:{dy}px 0 0 {dx}px')
+        # absolute, so it works the same inside a plain text box and inside the centred box of a rotated letter
+        return m.group(0).replace('display:block', f'display:block;position:absolute;left:{dx}px;top:{dy}px')
     return re.sub(r'<img src="assets/raster/(\w\.png)"[^>]*>', fix, html)
+
+
+# auto-layout wrappers that Figma clips: their buttons, dots and shadows grow on hover and got cut
+UNCLIP = ['106:10', '106:711', '106:1086', '106:1088', '106:1070']
+
+
+def unclip(html):
+    for nid in UNCLIP:
+        m = re.search(r'<div class="([^"]*)" data-node-id="' + re.escape(nid) + '"', html)
+        if m and 'overflow-clip' in m.group(1):
+            html = html.replace(m.group(0), m.group(0).replace(' overflow-clip', '').replace('overflow-clip ', ''), 1)
+    return html
 
 
 def link(html, nid, href, label):
@@ -86,6 +99,7 @@ def link(html, nid, href, label):
 def patch(slug, html):
     html = contour_shadows(html)
     html = place_glyphs(html)
+    html = unclip(html)
     # page background shows through, so the falling snow can sit behind every object
     html = html.replace('bg-[#fbfaf7] ', '', 1) if html.startswith('<div class="bg-[#fbfaf7] ') else html
     if slug == '01-hero':
@@ -109,6 +123,23 @@ def patch(slug, html):
     if (h0 && h0 !== h1 && grid.animate) { grid.style.overflow='hidden'; grid.animate([{height:h0+'px'},{height:h1+'px'}],{duration:500,easing:'cubic-bezier(.22,1,.36,1)'}).onfinish=function(){ grid.style.overflow=''; }; }""")
     elif slug == '02-vam-do-nas':
         html = html.replace('bg-[#fbfaf7] h-[2400px]', 'h-[2400px]', 1)
+        # Figma 36:1753 «Вам до нас · v2»: shorter frame, smaller photo with neighbours peeking in,
+        # controls under the photo, stamp starts in the middle of the benefits grid
+        html = html.replace('<div class="h-[2323px] overflow-clip', '<div class="h-[2030px] overflow-clip', 1)
+        moves = {
+            '106:7': '-translate-x-1/2 absolute h-[742.527px] left-1/2 top-[1151.74px] w-[1220.592px]',
+            '106:8': '-translate-x-1/2 absolute content-stretch flex gap-[24.369px] items-center left-1/2 top-[1940.75px]',
+            '106:22': 'absolute h-[496px] left-[calc(30%+98.71px)] top-[1223.84px] w-[400px]',
+            '106:223': None,
+        }
+        for nid, cls in moves.items():
+            m = re.search(r'<div class="([^"]*)" data-node-id="' + nid + '"', html)
+            if cls is None:   # logo strip: only its top changed
+                cls = m.group(1).replace('top-[1058px]', 'top-[1008.12px]')
+            html = html.replace(m.group(0), f'<div class="{cls}" data-node-id="{nid}"', 1)
+        for nid in ('106:267', '106:271', '106:272', '106:273', '106:355'):   # medal stamp and garland are gone from the frame
+            if f'data-node-id="{nid}"' in html:
+                html = remove(html, nid)
     elif slug == '03-yak-proyde':
         html = link(html, '106:470', '#kviz', 'Розрахувати вартість')
     elif slug == '04-kviz':
