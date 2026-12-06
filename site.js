@@ -121,15 +121,16 @@
       c.style.opacity = vis.toFixed(3);
       if (vis < .01 || document.hidden) return;
       g.clearRect(0, 0, W, H);
+      g.shadowColor = 'rgba(120,140,170,.55)'; g.shadowBlur = 3;
       for (const f of flakes) {
         f.a += f.w; f.y += f.v; f.x += Math.sin(f.a) * .35;
         if (f.y > H + 10) Object.assign(f, flake(false), { x: Math.random() * W });
         g.globalAlpha = f.o;
         if (f.star) {
-          g.strokeStyle = '#b9c0cb'; g.lineWidth = .8; g.beginPath();
+          g.strokeStyle = '#fff'; g.lineWidth = 1.1; g.lineCap = 'round'; g.beginPath();
           for (let k = 0; k < 3; k++) { const t = f.a * .3 + k * Math.PI / 3, dx = Math.cos(t) * f.r, dy = Math.sin(t) * f.r; g.moveTo(f.x - dx, f.y - dy); g.lineTo(f.x + dx, f.y + dy); }
           g.stroke();
-        } else { g.fillStyle = '#c4cad3'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); }
+        } else { g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); }
       }
     });
   })();
