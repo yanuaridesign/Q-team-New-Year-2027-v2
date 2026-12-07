@@ -863,14 +863,22 @@
       });
     }
     function slideImg(img, src, d) {   // the next picture slides in from the side it was asked from
-      if (reduce) { img.src = src; return; }
+      // fast taps: pictures from an unfinished slide go at once, so the newest one is always on top
+      [...img.parentElement.children].forEach(c => { if (c.tagName === 'IMG' && c !== img) c.remove(); });
+      img.getAnimations().forEach(a => a.cancel());
+      if (reduce) { img.src = src; return img; }
       const nu = img.cloneNode(); nu.removeAttribute('loading'); nu.src = src;
       img.after(nu);
+      let started = false;
       const go = () => {
+        if (started || !nu.isConnected) return; started = true;
         nu.animate([{ transform: `translateX(${d * 100}%)` }, { transform: 'none' }], { duration: 600, easing: EASE });
-        img.animate([{ transform: 'none' }, { transform: `translateX(${-d * 100}%)` }], { duration: 600, easing: EASE, fill: 'forwards' }).onfinish = () => img.remove();
+        img.animate([{ transform: 'none' }, { transform: `translateX(${-d * 100}%)` }], { duration: 600, easing: EASE, fill: 'forwards' });
+        setTimeout(() => img.remove(), 620);   // not onfinish: a cancelled animation never finishes
       };
+      // a slow photo (phone network) does not hold the slide: after 350 ms it goes anyway
       (nu.decode ? nu.decode() : Promise.resolve()).catch(() => {}).then(go);
+      setTimeout(go, 350);
       return nu;
     }
 
@@ -1047,7 +1055,7 @@
       }
       function go(d) {
         cur = (cur + d + n) % n;
-        const bi = imgOf(big);
+        const bi = [...big.querySelectorAll('img')].pop();   // the newest picture
         slideImg(bi, H[cur].photo, d);
         if (!reduce) [text, sticker].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: EASE }));
         fill(); restart();

@@ -11096,7 +11096,7 @@
 html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
 /* body stays transparent so the snow canvas (z-index -1) shows between the objects */
 body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
-.page { width: 100%; position: relative; }
+.page { width: 100%; position: relative; overflow-x: clip; }   /* garlands wider than the screen: no sideways scroll */
 .sec { position: relative; width: 100%; overflow: hidden; }
 /* each Figma frame is a 1920 px canvas zoomed to the window width */
 .frame { width: 1920px; position: relative; zoom: var(--z); }
@@ -11315,7 +11315,12 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .mbtn:active { transform: translate(2px, 2px); }
 .mq-fig { transition: transform .3s var(--ease); }
 .mq-fig:active, .mq-opt:active { transform: scale(.96); }
-.mq-fig.is-picked > :first-child, .mq-opt.is-picked .mq-opt__ph { outline: 2.5px solid #ec187e; outline-offset: 3px; border-radius: 50%; }
+/* chosen answer, as on desktop (Figma 127:2): the shadow and the caption turn pink, no outline */
+.mq-fig > :first-child > :first-child, .mq-opt__ph { transition: filter .3s, box-shadow .3s; }
+.mq-fig > p, .mq-opt__t { transition: color .3s; }
+.mq-fig.is-picked > :first-child > :first-child { filter: drop-shadow(2.39px 2.39px 0 #ec187e) !important; }
+.mq-opt.is-picked .mq-opt__ph { box-shadow: 3px 3px 0 #ec187e; }
+.mq-fig.is-picked > p, .mq-opt.is-picked .mq-opt__t { color: #ec187e; }
 .mq-opts { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; width: 100%; }
 .mq-opt { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 140px; padding: 0; border: 0; background: none; cursor: pointer;
   transition: transform .3s var(--ease); font: 600 14px/1.2 Montserrat, sans-serif; color: #0b0908; text-align: center; }
@@ -11359,9 +11364,8 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
    Figma 137:1354: four pieces of the garland hang below the quiz frame; here they are not clipped and lie over
    the top of the next block. The small desktop stub (.qp__garland--m) would draw a second line, so it is gone. */
 #kviz-m .frame--m, #kviz-m .frame--m > div { overflow: visible; }
-#kviz-m { position: relative; z-index: 3; overflow-x: clip; overflow-y: visible; }   /* sides stay clipped: no sideways scroll */
+#kviz-m { position: relative; z-index: 3; overflow: visible; }   /* iOS Safari cuts both axes under overflow-x: clip, so the sides are clipped by .page */
 .qp__garland--m { display: none !important; }
-#popular-plots { overflow-x: clip; overflow-y: visible; }   /* the desktop garland is 109vw wide: no sideways scroll */
 
 /* round arrows, pills and thumbnails sit flush with the edge of a clipping row: when iOS zooms the page, rounding
    shaves off their outline. Nothing else overflows those rows, so they can draw outside. */
