@@ -38,6 +38,12 @@ for slug, h, anchor, mob in SECTIONS:
                          for i, (ms, mh) in enumerate(mob))
         parts.append(f'<section class="sec sec--m" id="{anchor}-m" data-slug="{mob[0][0]}">{frames}</section>')
 
+# glitter stars traced into huge SVGs ship as the WebPs tools/rasterize_svgs.py draws from them
+import re
+def light(html):
+    return re.sub(r'(assets/[\w/-]+)\.svg', lambda m: m.group(1) + '.webp' if (ROOT / (m.group(1) + '.webp')).exists() else m.group(0), html)
+parts = [light(p) for p in parts]
+
 tpl = (ROOT / 'tools' / 'index.tpl.html').read_text(encoding='utf-8')
 (ROOT / 'index.html').write_text(tpl.replace('<!--SECTIONS-->', NL.join(parts)), encoding='utf-8')
 print('index.html:', len(parts), 'sections')

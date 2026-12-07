@@ -11354,3 +11354,9 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 [data-node-id="36:1328"] { box-shadow: 6px 6px 0 #0b0908; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
 [data-node-id="36:1327"]:hover [data-node-id="36:1328"] { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #0b0908; }
 [data-node-id="146:210"] { box-shadow: 4px 4px 0 #0b0908; }
+
+/* ---- Tilda guard ---- */
+:where(.qteam) :is(div,span,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,code,img,b,u,i,center,table,tr,th,td,video,ul,ol,li,button,strong,form,label,input,textarea,section,svg){margin:revert-layer;padding:revert-layer;border:revert-layer}
+:where(.qteam) :is(a){color:revert-layer;text-decoration:revert-layer;outline:revert-layer}
+:where(.qteam) :is(b,strong){font-weight:revert-layer}
+:where(.qteam) ::before,:where(.qteam) ::after{box-sizing:border-box}

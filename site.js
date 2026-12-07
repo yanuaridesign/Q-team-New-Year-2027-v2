@@ -41,6 +41,38 @@
     el.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
   }
 
+  /* ---------- leads go where the Tilda pop-up form sends (#popup:callback) ----------
+     On Tilda the quiz fills that form (name, phone, the answers as extra fields) and presses its button:
+     Tilda checks it, sends it to every service connected to the form and opens its thank-you page.
+     Without a Tilda form (the bare Vercel site) the data goes to QTEAM_FORM_ENDPOINT, if one is set. */
+  async function sendLead(d) {
+    const tf = document.querySelector(`.t-popup[data-tooltip-hook="${window.QTEAM_POPUP || '#popup:callback'}"] form.t-form`) || document.querySelector('#allrecords form.t-form');
+    if (!tf) {
+      if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch (_) { } }
+      return;
+    }
+    const fire = el => ['input', 'change', 'blur'].forEach(t => el.dispatchEvent(new Event(t, { bubbles: true })));
+    const field = (name, value) => {
+      let el = tf.querySelector(`[name="${name}"]`);
+      if (!el) { el = document.createElement('input'); el.type = 'hidden'; el.name = name; el.dataset.qteam = '1'; tf.appendChild(el); }
+      el.value = value; if (el.type !== 'hidden') fire(el);
+    };
+    field('Name', d.name);
+    const digits = d.phone.replace(/\D/g, ''), part = tf.querySelector('.t-input-phonemask');
+    if (part) { part.value = /^(380|0)\d{9}$/.test(digits) ? digits.slice(-9) : digits; fire(part); }
+    else field('Phone', d.phone);
+    field('Телефон, як ввели', d.phone);
+    // the quiz asks no e-mail: the pop-up's e-mail field must not stop this one lead
+    const em = tf.querySelector('[name="Email"]');
+    if (em && !em.value) { em.removeAttribute('data-tilda-req'); em.removeAttribute('aria-required'); }
+    field('Компанія', d.company || '—');
+    field('Привід', d.occasion || ''); field('Формат', d.place || ''); field('Кількість', d.people || ''); field('Місяць', d.month || '');
+    if (d.plot) field('Сюжет', d.plot);
+    field('Звідки заявка', 'Квіз «Отримати розрахунок»');
+    const btn = tf.querySelector('[type="submit"]');
+    if (btn) btn.click(); else tf.requestSubmit ? tf.requestSubmit() : tf.submit();
+  }
+
   /* ---------- links drawn as shapes ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-href]'); if (!a) return;
@@ -451,7 +483,7 @@
           if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
           err.hidden = true;
           const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
-          if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
+          await sendLead(data);
           clearInterval(tid);
           title.textContent = 'Дякуємо! Заявку отримали';
           s.innerHTML = `<p class="q-done">Надішлемо розрахунок для вашої команди на ${data.phone}</p>`;
@@ -893,7 +925,7 @@
             if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
             err.hidden = true;
             const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
-            if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
+            await sendLead(data);
             clearInterval(tid);
             title.textContent = 'Дякуємо! Заявку отримали';
             opts.innerHTML = `<p class="mq-done">Надішлемо розрахунок для вашої команди на ${data.phone}</p>`;
