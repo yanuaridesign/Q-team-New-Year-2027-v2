@@ -44,6 +44,10 @@ assert 'assets/' not in body.replace('%B%assets/', ''), 'an asset path was left 
 
 js = (ROOT / 'site.js').read_text(encoding='utf-8')
 js = js.replace("'assets/", "QB+'assets/").replace('`assets/', '`${QB}assets/')
+# paths inside template literals (markup the quiz builds: <img src="assets/…">)
+js = js.replace('src="assets/', 'src="${QB}assets/')
+left = [m.start() for m in re.finditer('assets/', js) if not (js.endswith("QB+'", 0, m.start()) or js.endswith('${QB}', 0, m.start()))]
+assert not left, 'relative asset paths left in site.js: ' + ', '.join(js[k - 20:k + 20] for k in left)
 
 FONTS = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap'
 out = f"""/* Q-team · Новорічний корпоратив 2027. Tilda (T123):

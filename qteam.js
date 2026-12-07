@@ -492,7 +492,7 @@ function runSite(QB){
           const b = document.createElement('button'); b.type = 'button'; b.className = 'q-opt';
           b.style.left = (x0 + j * 393.1) + 'px';
           b.setAttribute('aria-pressed', String(answers[step] === label));
-          b.innerHTML = `<span class="q-opt__ph"><img src="assets/quiz/c${step}-${j}.webp" alt=""></span><span class="q-opt__t">${label}</span>`;
+          b.innerHTML = `<span class="q-opt__ph"><img src="${QB}assets/quiz/c${step}-${j}.webp" alt=""></span><span class="q-opt__t">${label}</span>`;
           b.addEventListener('click', () => choose(label, b));
           s.appendChild(b);
         });
@@ -933,7 +933,7 @@ function runSite(QB){
           title.textContent = q.t;
           q.o.forEach((label, j) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'mq-opt';
-            b.innerHTML = `<span class="mq-opt__ph"><img src="assets/quiz/c${step}-${j}.webp" alt=""></span><span class="mq-opt__t">${label}</span>`;
+            b.innerHTML = `<span class="mq-opt__ph"><img src="${QB}assets/quiz/c${step}-${j}.webp" alt=""></span><span class="mq-opt__t">${label}</span>`;
             if (answers[step] === label) b.classList.add('is-picked');
             b.addEventListener('click', () => pick(label, b));
             opts.appendChild(b);
