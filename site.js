@@ -260,53 +260,66 @@
       'Часто найемоційніший момент вечора, коли обіймаються й не стримують сліз. «Дрібнички, що надихають»: анонімні відповіді колег на великому екрані. «Три подяки»: кожен дякує трьом колегам за конкретний вчинок',
       'Послання собі й команді, які відкриєте разом через пів року',
     ];
-    // one stamp per row, as in Figma «повний текст для всіх пунктів»: own photo, colour and tilt.
-    // The stamp sits on the open row's line, between the title and the description; a long title gets a smaller stamp.
-    const STAMPS = [
-      { ph: 'assets/acc/a1.webp', col: '#4635c9', rot: 6 },
-      { ph: 'assets/05/fort.webp', col: '#ec187e', rot: -4.5 },
-      { ph: 'assets/acc/a3.webp', col: '#ec187e', rot: -7.4 },
-      { ph: 'assets/acc/a4.webp', col: '#4635c9', rot: 3.2 },
-      { ph: 'assets/acc/a5.webp', col: '#ec187e', rot: -4 },
+    // closed rows carry the shortened texts of Figma 124:2–124:534
+    const SHORT = [
+      'Розігрів залу і квіз на знайомство...',
+      'Ліцензійна гра із випробуваннями на вибір та загадками легендарного телешоу',
+      'Рольова квесторія, де кожен отримує роль, костюм і частину таємної...',
+      'Часто найемоційніший момент вечора, коли обіймаються й...',
+      'Послання собі й команді, які відкриєте разом через пів року',
     ];
-    const list = $('133:43'), orig = $('133:136');
+    const FACTS = ['11 тонн обладнання', 'скриня із золотом', '7 кг монет', 'стражі Форту'];
+    // one Figma state per open row (section 132:6): stamp photo, colour, tilt, size and place; the open title size;
+    // where the timeline and the button stand. x is the stamp centre, dy its centre below the open row's top line.
+    const STATES = [
+      { ph: 'assets/acc/s1.webp', col: '#4635c9', rot: 6, w: 249.414, x: 1175.46, dy: 9.5, ts: 75 / 64, tl: 930.95, cta: 918 },
+      { ph: 'assets/acc/s2.webp', col: '#ec187e', rot: -4.5, w: 249.414, x: 1133.5, dy: 67.5, ts: 75 / 64, tl: 990.95, cta: 978 },
+      { ph: 'assets/acc/s3.webp', col: '#4635c9', rot: 7.4, w: 249.414, x: 1177, dy: 0, ts: 66 / 64, tl: 930.95, cta: 918 },
+      { ph: 'assets/acc/s4b.webp', col: '#d3086a', rot: -3.24, w: 271.1, x: 1178, dy: 35.5, ts: 1, tl: 950.95, cta: 938 },
+      { ph: 'assets/acc/s4.webp', col: '#4635c9', rot: 4, w: 249.414, x: 1157.5, dy: 6.5, ts: 75 / 64, tl: 950.95, cta: 938 },
+    ];
+    const list = $('133:43'), orig = $('133:136'), timeline = $('133:94'), cta = $('133:115');
     orig.style.display = 'none';
-    list.classList.add('acc-list');
+    list.classList.add('acc-list'); timeline.classList.add('acc-move'); cta.classList.add('acc-move');
     const parts = rows.map((r, i) => {
       const [pill, title, desc, arrow] = r.children;
       r.classList.add('acc'); pill.classList.add('acc__pill'); title.classList.add('acc__title');
       desc.classList.add('acc__desc'); arrow.classList.add('acc__arrow');
-      desc.querySelector('p').textContent = FULL[i];   // closed rows cut it to two lines, as in Figma
-      return { r };
+      r.style.setProperty('--ts', STATES[i].ts.toFixed(4));
+      const text = desc.querySelector('p');
+      if (i === 1) {   // «Форт Боярд» opens with its yellow facts
+        const f = document.createElement('div'); f.className = 'acc__facts';
+        f.innerHTML = FACTS.map(t => `<span>${t}</span>`).join('');
+        desc.appendChild(f);
+      }
+      return { r, text };
     });
-    const stamps = STAMPS.map((d, i) => {
+    const stamps = STATES.map((d, i) => {
       const el = document.createElement('div'); el.className = 'astamp'; el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--rot', d.rot + 'deg'); el.style.setProperty('--col', d.col);
+      el.style.setProperty('--sc', (d.w / 271.1).toFixed(4));
       el.style.zIndex = 3 + i;
       el.innerHTML = '<span class="astamp__edge"></span><span class="astamp__ph"><img alt="" decoding="async"></span>';
       el.querySelector('img').src = d.ph;
       list.appendChild(el); return el;
     });
-    // Figma 133:136: the stamp of the open row stands on that row's top line, just left of the descriptions
-    const SW = 271.1, SH = 342.2, SC = 314.794 / 342.2, CX = 1175.46 - 60, DY = 9.7;
+    const SW = 271.1, SH = 342.2, LX = 60;
     function place() {
-      // the open title grows to Figma's 75 px, unless it would run under the stamp
-      const room = CX - SW * SC / 2 - 24;
-      rows.forEach(r => {
-        const t = r.querySelector('.acc__title'), rg = document.createRange(); rg.selectNodeContents(t);
-        const w = rg.getBoundingClientRect().width / (new DOMMatrix(getComputedStyle(t).transform).a || 1) / Z;
-        r.style.setProperty('--ts', clamp((room - t.offsetLeft) / w, .9, 75 / 64).toFixed(3));
-      });
       stamps.forEach((el, i) => {
-        el.style.left = (CX - SW / 2) + 'px';
-        el.style.top = (rows[i].offsetTop + DY - SH / 2) + 'px';
-        el.style.setProperty('--sc', SC.toFixed(3));
+        el.style.left = (STATES[i].x - LX - SW / 2) + 'px';
+        el.style.top = (rows[i].offsetTop + STATES[i].dy - SH / 2) + 'px';
       });
     }
     let cur = -1, lock = 0;
     function open(i) {
       if (i === cur) return; cur = i;
-      parts.forEach((p, k) => p.r.classList.toggle('is-open', k === i));
+      parts.forEach((p, k) => {
+        p.r.classList.toggle('is-open', k === i);
+        p.text.textContent = k === i ? FULL[k] : SHORT[k];
+        // the open title is drawn bigger with a transform, so the row keeps room for it as in Figma
+        p.r.style.minHeight = k === i ? (60 + 64 * 1.05 * STATES[k].ts).toFixed(1) + 'px' : '';
+      });
+      timeline.style.top = STATES[i].tl + 'px'; cta.style.top = STATES[i].cta + 'px';
       place();
       // the open row's stamp drops in, the one before it slides away and waits above again
       stamps.forEach((el, k) => {
@@ -334,17 +347,34 @@
     });
     place(); addEventListener('resize', place);
     if (document.fonts) document.fonts.ready.then(place);
-    open(1);
+    // ?open=3 shows a given row open and keeps it, to check every Figma state
+    const forced = +new URLSearchParams(location.search).get('open');
+    if (forced >= 1 && forced <= 5) { lock = Infinity; open(forced - 1); } else open(1);
   })();
 
   /* ---------- 04 · quiz: 3 questions and the request form ---------- */
+  // ?quiz=0,1,2 answers the first questions by option number, to check every Figma state of the quiz
+  function preset(answers, go) {
+    const v = new URLSearchParams(location.search).get('quiz'); if (v == null) return;
+    v.split(',').filter(x => x !== '').forEach((x, i) => {
+      const q = QUIZ_Q[i]; if (!q) return;
+      answers[i] = q.o ? q.o[+x] : (QUIZ_Q.isNY(answers) ? q.ny.map(o => o.l) : q.months.map(m => m[0]))[+x];
+    });
+    go(Math.min(answers.length, 4));
+  }
   (function quiz() {
     const box = document.getElementById('quiz'); if (!box) return;
     const Q = [
       { t: 'Яка нагода свята?', o: ['Новорічний корпоратив', 'Тімбілдинг', 'Річниця компанії', 'Інше'] },
       { t: 'Де проводимо?', o: ['На нашій локації', 'Виїзний', 'Онлайн'] },
       { t: 'Скільки буде учасників?', o: ['4–25 людей', '26–50 людей', '51–100 людей', '100+ людей'] },
+      // question 4 depends on question 1: a New Year party picks between December and January, anything else picks a month
+      { t: 'Коли проводимо свято?',
+        ny: [{ l: 'Грудень', y: '2026', c: '#ec187e' }, { l: 'Січень', y: '2027', c: '#4635c9' }, { l: 'Інший місяць', c: '#efede8', dark: 1 }],
+        months: [['Січень', '#4635c9'], ['Лютий', '#4635c9'], ['Березень', '#fdff83'], ['Квітень', '#fdff83'], ['Травень', '#fdff83'], ['Червень', '#ec187e'],
+          ['Липень', '#ec187e'], ['Серпень', '#ec187e'], ['Вересень', '#efede8'], ['Жовтень', '#efede8'], ['Листопад', '#efede8'], ['Грудень', '#4635c9']] },
     ];
+    Q.isNY = a => a[0] === 'Новорічний корпоратив';
     QUIZ_Q = Q;
     const prog = $('106:499'), fill = $('106:501'), timer = $('106:502'), title = $('106:503');
     $('106:497').classList.add('quiz-card');
@@ -352,7 +382,7 @@
     let step = 0, left = 180, tid = null;
     const tick = () => { timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
     const startTimer = () => { if (!tid) tid = setInterval(() => { left = Math.max(0, left - 1); tick(); if (!left) clearInterval(tid); }, 1000); };
-    const setFill = n => { fill.style.width = (373.7 + (1434 - 373.7) * n / 3) + 'px'; };
+    const setFill = n => { fill.style.width = (373.7 + (1434 - 373.7) * Math.min(n, 3) / 3) + 'px'; };
     fill.style.transition = `width .7s ${EASE}`;
     function render() {
       box.querySelectorAll('.q-step').forEach(o => {
@@ -363,7 +393,35 @@
       const s = document.createElement('div'); s.className = 'q-step';
       setFill(step);
       prog.textContent = `Питання ${Math.min(step + 1, 4)} / 4`;
-      if (step < 3) {
+      title.style.top = '';
+      const choose = (label, b) => {
+        if (s.classList.contains('is-out')) return;
+        answers[step] = label; startTimer(); setFill(step + 1);
+        s.querySelectorAll('[aria-pressed]').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
+        setTimeout(() => { step++; render(); }, 420);
+      };
+      if (step === 3) {
+        const q = Q[3]; title.textContent = q.t;
+        if (Q.isNY(answers)) q.ny.forEach((o, j) => {
+          const b = document.createElement('button'); b.type = 'button'; b.className = 'q-opt q-opt--m';
+          b.style.left = (439.4 + j * 393.1) + 'px';
+          b.setAttribute('aria-pressed', String(answers[3] === o.l));
+          b.innerHTML = `<span class="q-opt__ph" style="background:${o.c}"><span class="q-mon${o.dark ? ' is-dark' : ''}">${o.l}${o.y ? `<i>${o.y}</i>` : ''}</span></span><span class="q-opt__t">${o.l}</span>`;
+          b.addEventListener('click', () => choose(o.l, b));
+          s.appendChild(b);
+        });
+        else {
+          const grid = document.createElement('div'); grid.className = 'q-months';
+          q.months.forEach(([l, c]) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'q-month';
+            b.style.background = c; if (c === '#fdff83' || c === '#efede8') b.classList.add('is-dark'); if (l.length > 7) b.classList.add('is-long');
+            b.setAttribute('aria-pressed', String(answers[3] === l)); b.textContent = l;
+            b.addEventListener('click', () => choose(l, b));
+            grid.appendChild(b);
+          });
+          s.appendChild(grid);
+        }
+      } else if (step < 3) {
         const q = Q[step], n = q.o.length, x0 = 960 - (n * 255 + (n - 1) * 138.1) / 2;
         title.textContent = q.t;
         q.o.forEach((label, j) => {
@@ -371,23 +429,17 @@
           b.style.left = (x0 + j * 393.1) + 'px';
           b.setAttribute('aria-pressed', String(answers[step] === label));
           b.innerHTML = `<span class="q-opt__ph"><img src="assets/quiz/c${step}-${j}.jpg" alt=""></span><span class="q-opt__t">${label}</span>`;
-          b.addEventListener('click', () => {
-            if (s.classList.contains('is-out')) return;
-            answers[step] = label; startTimer(); setFill(step + 1);
-            s.querySelectorAll('.q-opt').forEach(o => o.setAttribute('aria-pressed', String(o === b)));
-            setTimeout(() => { step++; render(); }, 420);
-          });
+          b.addEventListener('click', () => choose(label, b));
           s.appendChild(b);
         });
       } else {
-        title.textContent = 'Куди надіслати 4 програми?';
+        title.textContent = 'Дякуємо за відповіді!'; title.style.top = '315.59px';
         const plot = document.querySelector('.qp__pick.is-chosen');
-        s.innerHTML = `<p class="q-thanks">Дякуємо за відповіді!</p>
-          <div class="q-chips">${answers.map(a => `<span>${a}</span>`).join('')}${plot ? `<span>${plot.dataset.plot}</span>` : ''}</div>
+        s.innerHTML = `<div class="q-chips">${answers.map(a => `<span>${a}</span>`).join('')}</div>
           <form class="q-form" novalidate>
             <label><span class="sr">Ваше ім’я</span><input name="name" autocomplete="name" placeholder="Ваше ім’я" required></label>
-            <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="38 (123) 456-78-90" required></label>
-            <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії (необов’язково)"></label>
+            <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required></label>
+            <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії"></label>
             <button class="q-send" type="submit">Отримати програми</button>
             <p class="q-err" role="alert" hidden></p>
           </form>`;
@@ -399,7 +451,7 @@
           name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP);
           if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
           err.hidden = true;
-          const data = { occasion: answers[0], place: answers[1], people: answers[2], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
+          const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
           if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
           clearInterval(tid);
           title.textContent = 'Дякуємо! Заявку отримали';
@@ -407,13 +459,14 @@
         });
       }
       if (step > 0) {
-        const back = document.createElement('button'); back.type = 'button'; back.className = 'q-back'; back.textContent = 'Попереднє питання';
+        const back = document.createElement('button'); back.type = 'button'; back.className = 'q-back'; back.textContent = '← Попереднє питання';
         back.addEventListener('click', () => { step--; render(); });
         s.appendChild(back);
       }
       box.appendChild(s);
       if (!reduce) [...s.children].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(18px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 120 + i * 70, easing: EASE, fill: 'backwards' }));
     }
+    preset(answers, n => { step = n; });
     render();
   })();
 
@@ -741,7 +794,7 @@
       const prog = $('146:589'), fill = $('146:591'), timer = $('146:592'), title = $('146:593'), first = $('146:594');
       const track = fill.parentElement, f0 = num(fill, 'w');
       fill.style.transition = `width .7s ${EASE}`;
-      const setFill = n => { const w = track.offsetWidth || 300, a = f0 / w; fill.style.width = ((a + (1 - a) * n / 3) * 100) + '%'; };
+      const setFill = n => { const w = track.offsetWidth || 300, a = f0 / w; fill.style.width = ((a + (1 - a) * Math.min(n, 3) / 3) * 100) + '%'; };
       const opts = document.createElement('div'); opts.className = 'mq-opts'; first.after(opts);
       const answers = []; let step = 0, left = 180, tid = null;
       const tick = () => { timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
@@ -759,9 +812,21 @@
         prog.textContent = `Питання ${Math.min(step + 1, 4)} / 4`;
         first.style.display = step === 0 ? '' : 'none';
         opts.style.display = step === 0 ? 'none' : '';
-        opts.innerHTML = '';
+        opts.innerHTML = ''; opts.classList.remove('is-months');
         if (step === 0) first.querySelectorAll('.is-picked').forEach(x => x.classList.remove('is-picked'));
-        else if (step < 3) {
+        else if (step === 3) {
+          const q = QUIZ_Q[3]; title.textContent = q.t;
+          const list = QUIZ_Q.isNY(answers) ? q.ny.map(o => [o.l, o.c, o.y]) : q.months;
+          opts.classList.toggle('is-months', !QUIZ_Q.isNY(answers));
+          list.forEach(([l, c, y]) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'mq-month';
+            if (c === '#fdff83' || c === '#efede8') b.classList.add('is-dark');
+            b.innerHTML = `<span class="mq-month__c" style="background:${c}">${l}${y ? `<i>${y}</i>` : ''}</span>`;
+            if (answers[3] === l) b.classList.add('is-picked');
+            b.addEventListener('click', () => pick(l, b));
+            opts.appendChild(b);
+          });
+        } else if (step < 3) {
           const q = QUIZ_Q[step];
           title.textContent = q.t;
           q.o.forEach((label, j) => {
@@ -772,13 +837,13 @@
             opts.appendChild(b);
           });
         } else {
-          title.textContent = 'Куди надіслати 4 програми?';
+          title.textContent = 'Дякуємо за відповіді!';
           const plot = document.querySelector('.qp__pick.is-chosen');
-          opts.innerHTML = `<div class="mq-chips">${answers.map(a => `<span>${a}</span>`).join('')}${plot ? `<span>${plot.dataset.plot}</span>` : ''}</div>
+          opts.innerHTML = `<div class="mq-chips">${answers.map(a => `<span>${a}</span>`).join('')}</div>
             <form class="mq-form" novalidate>
               <label><span class="sr">Ваше ім’я</span><input name="name" autocomplete="name" placeholder="Ваше ім’я" required></label>
-              <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="38 (123) 456-78-90" required></label>
-              <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії (необов’язково)"></label>
+              <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required></label>
+              <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії"></label>
               <p class="mq-err" role="alert" hidden></p>
               <button class="mq-send" type="submit">Отримати програми</button>
             </form>`;
@@ -790,7 +855,7 @@
             name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP);
             if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
             err.hidden = true;
-            const data = { occasion: answers[0], place: answers[1], people: answers[2], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
+            const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
             if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
             clearInterval(tid);
             title.textContent = 'Дякуємо! Заявку отримали';
@@ -799,15 +864,17 @@
         }
         if (step === 0) title.textContent = QUIZ_Q[0].t;
         if (step > 0) {
-          const back = document.createElement('button'); back.type = 'button'; back.className = 'mq-back'; back.textContent = 'Попереднє питання';
+          const back = document.createElement('button'); back.type = 'button'; back.className = 'mq-back'; back.textContent = '← Попереднє питання';
           back.addEventListener('click', () => { step--; render(); });
           opts.appendChild(back);
         }
         // the form is taller than the answers: the frame grows with the card instead of cutting it off
         const fr = card.closest('.frame--m'), need = Math.max(653, card.offsetTop + card.offsetHeight + 40);
         fr.style.height = fr.firstElementChild.style.height = need + 'px';
+        const band = $('146:586'); if (band) band.style.height = (295.187 + need - 653) + 'px';
         if (!reduce) [...(step ? opts : first).children].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: i * 60, easing: EASE, fill: 'backwards' }));
       }
+      preset(answers, n => { step = n; });
       render();
     })();
 
