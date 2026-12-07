@@ -298,7 +298,7 @@
       const el = document.createElement('div'); el.className = 'astamp'; el.setAttribute('aria-hidden', 'true');
       el.style.setProperty('--rot', d.rot + 'deg'); el.style.setProperty('--col', d.col);
       el.style.setProperty('--sc', (d.w / 271.1).toFixed(4));
-      el.style.zIndex = 3 + i;
+      el.style.zIndex = 20 + i;   // above the row titles: a long title runs under the stamp, as in Figma
       el.innerHTML = '<span class="astamp__edge"></span><span class="astamp__ph"><img alt="" decoding="async"></span>';
       el.querySelector('img').src = d.ph;
       list.appendChild(el); return el;

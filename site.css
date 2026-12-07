@@ -258,4 +258,3 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .mshorts { display: flex; gap: 16px; height: 100%; transition: transform .8s var(--ease); }
 .mshorts .short { flex: 0 0 279.94px; border-width: 1.333px; border-radius: 4px; }
 .tl-arrow { display: inline-block; font: 400 13px/1 Arial, sans-serif; transform: scaleY(.85); }
-.acc__arrow::after { display: none; }   /* Figma 132:6: plain circles, outlined when closed, black when open */
