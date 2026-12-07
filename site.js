@@ -428,7 +428,7 @@
           const b = document.createElement('button'); b.type = 'button'; b.className = 'q-opt';
           b.style.left = (x0 + j * 393.1) + 'px';
           b.setAttribute('aria-pressed', String(answers[step] === label));
-          b.innerHTML = `<span class="q-opt__ph"><img src="assets/quiz/c${step}-${j}.jpg" alt=""></span><span class="q-opt__t">${label}</span>`;
+          b.innerHTML = `<span class="q-opt__ph"><img src="assets/quiz/c${step}-${j}.webp" alt=""></span><span class="q-opt__t">${label}</span>`;
           b.addEventListener('click', () => choose(label, b));
           s.appendChild(b);
         });
@@ -470,18 +470,20 @@
     render();
   })();
 
-  /* ---------- 06 · stamps stand straight, then the photo stamps peel off one after another ---------- */
+  /* ---------- 06 · the block first stands as an even grid (Figma 133:231), then the two photo stamps
+     move out of their cells and tilt into place (Figma 100:2), one after another ---------- */
   (function stamps() {
-    const els = ['106:653', '106:656'].map(id => $(id) && $(id).firstElementChild).filter(Boolean);
+    // offset of each stamp's grid cell from its final place, in frame px
+    const MOVES = [['106:653', 15.5, 20.1], ['106:656', -15.5, -19.3]];
+    const els = MOVES.map(([id, dx, dy]) => { const el = $(id) && $(id).firstElementChild; if (el) el.dataset.from = `${dx}px ${dy}px`; return el; }).filter(Boolean);
     if (reduce || !els.length) return;
-    els.forEach(el => { el.dataset.rot = getComputedStyle(el).rotate; el.style.rotate = '0deg'; el.style.transition = `rotate 1s ${POP}, translate 1s ${POP}`; });
+    els.forEach(el => { el.style.rotate = '0deg'; el.style.translate = el.dataset.from; el.style.transition = `rotate 1.1s ${POP}, translate 1.1s ${POP}`; });
     let next = 0;
     onFrame.push(force => {
       if (!force || next >= els.length) return;
       const el = els[next], r = el.getBoundingClientRect();
       if (r.top + r.height / 2 < innerHeight * .62) {
-        el.style.rotate = ''; el.style.translate = '0 -6px';
-        setTimeout(() => { el.style.translate = ''; }, 500);
+        el.style.rotate = ''; el.style.translate = '';
         next++;
         if (next < els.length) setTimeout(() => { dirty = true; }, 450);
       }
@@ -542,7 +544,7 @@
     [sticker.firstElementChild, curl.firstElementChild].forEach(el => Object.assign(el.style, { transform: 'none', rotate: 'none', scale: 'none' }));
     Object.assign(sticker.style, { transformOrigin: '0 0', transform: 'matrix(0.999, -0.035, 0.035, 0.999, 0, 0)', height: 'auto', display: 'block' });
     Object.assign(curl.style, { transformOrigin: '0 0', display: 'block' });
-    const fade = [text, sticker, curl];
+    const fade = [nameEl, tagsEl, descBox, sticker, curl];   // the arrows and dots stay put while the text swaps
     let cur = 0;
     function layout() {
       const L = LAYOUT[cur];
@@ -595,7 +597,9 @@
       if (reduce) { cur = k; return fill(); }
       busy = true;
       const before = ORDER.map(i => slots[i].box.getBoundingClientRect());
-      const out = fade.map(el => el.animate([{ opacity: 1, transform: 'none' }, { opacity: 0, transform: 'translateY(10px)' }], { duration: 300, easing: EASE, fill: 'forwards' }));
+      // sticker and arrow keep their Figma transforms, so they only fade; the text also drifts a little
+      const moves = el => el !== sticker && el !== curl;
+      const out = fade.map(el => el.animate(moves(el) ? [{ opacity: 1, translate: '0 0' }, { opacity: 0, translate: '0 10px' }] : [{ opacity: 1 }, { opacity: 0 }], { duration: 300, easing: EASE, fill: 'forwards' }));
       cur = k; fill(true);
       ORDER.forEach((i, q) => {
         const box = slots[i].box, from = q + delta, now = box.getBoundingClientRect();
@@ -613,7 +617,7 @@
       slots.forEach(sl => sl.tag && sl.tag.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 600, delay: 450, fill: 'backwards' }));
       out[0].onfinish = () => {
         fillText();
-        fade.forEach(el => el.animate([{ opacity: 0, transform: 'translateY(-10px)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: EASE, fill: 'forwards' }));
+        fade.forEach(el => el.animate(moves(el) ? [{ opacity: 0, translate: '0 -10px' }, { opacity: 1, translate: '0 0' }] : [{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: EASE, fill: 'forwards' }));
       };
       setTimeout(() => { busy = false; }, 1000);
     }
@@ -865,7 +869,7 @@
           title.textContent = q.t;
           q.o.forEach((label, j) => {
             const b = document.createElement('button'); b.type = 'button'; b.className = 'mq-opt';
-            b.innerHTML = `<span class="mq-opt__ph"><img src="assets/quiz/c${step}-${j}.jpg" alt=""></span><span class="mq-opt__t">${label}</span>`;
+            b.innerHTML = `<span class="mq-opt__ph"><img src="assets/quiz/c${step}-${j}.webp" alt=""></span><span class="mq-opt__t">${label}</span>`;
             if (answers[step] === label) b.classList.add('is-picked');
             b.addEventListener('click', () => pick(label, b));
             opts.appendChild(b);
