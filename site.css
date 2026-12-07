@@ -174,7 +174,8 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .ball-broken { z-index: 2; }
 .ball-broken.on { opacity: 1; animation: land .55s var(--pop); }
 .ball-floor { position: absolute; z-index: 1; }
-.ball-floor.on { opacity: 1; transition: opacity .4s; }
+.ball-floor { visibility: hidden; transform: scaleX(.35); }
+.ball-floor.on { visibility: visible; opacity: 1; transform: none; transition: opacity .45s var(--ease) .4s, transform .6s var(--ease) .4s; }
 @keyframes land { 0% { transform: translateY(-14px) scaleY(.9); } 60% { transform: translateY(2px) scaleY(1.03); } 100% { transform: none; } }
 .shards { position: absolute; width: 0; height: 0; z-index: 11; }
 .shards i { position: absolute; left: 0; top: 0; width: 10px; height: 7px; border-radius: 2px; }
