@@ -9,8 +9,17 @@
   const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let Z = 1;
+  let HOSTS_ALL = [], QUIZ_Q = [];   // shared by the desktop blocks and their phone versions
 
-  function fit() { Z = root.clientWidth / 1920; root.style.setProperty('--z', Z.toFixed(5)); }
+  let ZM = 1;
+  const isMobile = () => root.clientWidth < 900;
+  const forcedW = +new URLSearchParams(location.search).get('w');   // ?w=390: preview a phone width in a wide window
+  if (forcedW) { root.style.width = forcedW + 'px'; root.style.overflowX = 'hidden'; }
+  function fit() {
+    const w = forcedW || root.clientWidth;
+    Z = w / 1920; root.style.setProperty('--z', Z.toFixed(5));
+    ZM = Math.min(w, 560) / 390; root.style.setProperty('--zm', ZM.toFixed(5));
+  }
   fit();
   addEventListener('resize', fit);
 
@@ -35,7 +44,9 @@
   /* ---------- links drawn as shapes ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-href]'); if (!a) return;
-    const t = document.querySelector(a.dataset.href);
+    let t = document.querySelector(a.dataset.href);
+    const m = document.querySelector(a.dataset.href + '-m');
+    if (m && (!t || !t.offsetParent)) t = m;
     if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
   document.addEventListener('keydown', e => {
@@ -76,7 +87,7 @@
       photos.forEach((p, i) => {
         const cx = p.offsetLeft + p.offsetWidth / 2, cy = ys[i];
         const dx = (rnd() * 2 - 1) * 640 + (960 - cx) * .3, dy = -(cy + 300 + rnd() * 700), da = (rnd() * 2 - 1) * 120;
-        const delay = 120 + (maxY - cy) / (maxY - minY) * 1500 + rnd() * 260;
+        const delay = 120 + (maxY - cy) / ((maxY - minY) || 1) * 1500 + rnd() * 260;
         p.classList.remove('intro-wait');
         p.animate([{ transform: `translate(${dx}px,${dy}px) rotate(${da}deg) scale(1.35)` }, { transform: 'none' }],
           { duration: 950 + rnd() * 350, delay, easing: 'cubic-bezier(.165,.84,.44,1)', fill: 'backwards' });
@@ -102,51 +113,67 @@
     setTimeout(start, 3500);
   })();
 
-  /* ---------- light snow behind everything, once the visitor scrolls past the first screen ---------- */
+  /* ---------- snow: the designer's snowflakes from Figma, small, falling behind everything ---------- */
   (function snow() {
     if (reduce) return;
     const c = document.createElement('canvas'); c.className = 'snow'; c.setAttribute('aria-hidden', 'true');
     document.body.prepend(c);
     const g = c.getContext('2d');
-    let W, H, flakes = [], dpr = 1;
+    const src = new Image(); src.src = 'assets/snowflake.svg';
+    let W, H, flakes = [], dpr = 1, sprite = null;
+    function makeSprite() {   // one bitmap of the flake, drawn scaled: cheap enough for every frame
+      const s = document.createElement('canvas'), k = 64 * dpr;
+      s.width = k; s.height = Math.round(k * 51.09 / 58.05);
+      const sg = s.getContext('2d');
+      sg.drawImage(src, 0, 0, s.width, s.height);
+      // the Figma flake is #F3EFE5, made for 58 px; at 10–26 px it vanishes on the cream page, so one step deeper in the same hue
+      sg.globalCompositeOperation = 'source-in'; sg.fillStyle = '#E3DCCC'; sg.fillRect(0, 0, s.width, s.height);
+      sprite = s;
+    }
     function size() {
       dpr = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight;
       c.width = W * dpr; c.height = H * dpr; g.setTransform(dpr, 0, 0, dpr, 0, 0);
-      const n = Math.round(W * H / 16000);
+      const n = Math.round(W * H / (W < 700 ? 26000 : 34000));
       while (flakes.length < n) flakes.push(flake(true));
       flakes.length = n;
+      if (src.complete && src.naturalWidth) makeSprite();
     }
     function flake(any) {
-      const star = Math.random() < .28;
-      return { x: Math.random() * W, y: any ? Math.random() * H : -10, r: star ? 2.6 + Math.random() * 2.2 : .8 + Math.random() * 1.5,
-        v: .25 + Math.random() * .55, a: Math.random() * 6.28, w: .006 + Math.random() * .012, o: .45 + Math.random() * .45, star };
+      const s = 10 + Math.random() * 16;   // 10–26 px: smaller copies of the 58 px Figma flakes
+      return { x: Math.random() * W, y: any ? Math.random() * H : -30, s, v: .22 + s / 24 * .5,
+        a: Math.random() * 6.28, w: .004 + Math.random() * .01, r: Math.random() * 6.28, vr: (Math.random() - .5) * .012 };
     }
+    src.onload = makeSprite;
     size(); addEventListener('resize', size);
     let vis = 0;
     onFrame.push(() => {
-      const target = clamp((scrollY - innerHeight * .35) / (innerHeight * .5), 0, 1);
-      vis += (target - vis) * .06;
+      if (!sprite || document.hidden) return;
+      vis += (1 - vis) * .03;
       c.style.opacity = vis.toFixed(3);
-      if (vis < .01 || document.hidden) return;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
       g.clearRect(0, 0, W, H);
-      g.shadowColor = 'rgba(120,140,170,.55)'; g.shadowBlur = 3;
       for (const f of flakes) {
-        f.a += f.w; f.y += f.v; f.x += Math.sin(f.a) * .35;
-        if (f.y > H + 10) Object.assign(f, flake(false), { x: Math.random() * W });
-        g.globalAlpha = f.o;
-        if (f.star) {
-          g.strokeStyle = '#fff'; g.lineWidth = 1.1; g.lineCap = 'round'; g.beginPath();
-          for (let k = 0; k < 3; k++) { const t = f.a * .3 + k * Math.PI / 3, dx = Math.cos(t) * f.r, dy = Math.sin(t) * f.r; g.moveTo(f.x - dx, f.y - dy); g.lineTo(f.x + dx, f.y + dy); }
-          g.stroke();
-        } else { g.fillStyle = '#fff'; g.beginPath(); g.arc(f.x, f.y, f.r, 0, 6.283); g.fill(); }
+        f.a += f.w; f.y += f.v; f.x += Math.sin(f.a) * .3; f.r += f.vr;
+        if (f.y > H + 30) Object.assign(f, flake(false), { x: Math.random() * W });
+        const h = f.s * 51.09 / 58.05;
+        g.setTransform(dpr, 0, 0, dpr, f.x * dpr, f.y * dpr); g.rotate(f.r);
+        g.drawImage(sprite, -f.s / 2, -h / 2, f.s, h);
       }
     });
   })();
 
   /* ---------- 02 · the stamp drifts down into the hole of the group photo; then the gallery ---------- */
-  const PHOTOS = ['assets/02-vam-do-nas/img2110.webp'].concat(
-    [1, 2, 3, 5, 6, 7, 8, 9, 11, 12, 14, 15, 16, 17, 18, 19, 21, 23, 28, 30, 31, 32, 34, 35, 36, 37, 38, 40, 41, 43,
-      4, 10, 13, 20, 22, 24, 25, 26, 27, 29, 33, 39, 42, 44].map(n => `assets/gallery/g${String(n).padStart(2, '0')}.webp`));
+  // gallery photos from Figma 36:2118 in its order: -s (960 px) for the side slides, -l (1920 px) for the big middle one
+  const PHOTOS = Array.from({ length: 56 }, (_, i) => `assets/gallery/p${String(i + 1).padStart(2, '0')}`);
+  const bigLoaded = new Set();
+  function sharpen(img, base) {   // swap to the large file once it is decoded, so the photo never flashes or blurs
+    const big = base + '-l.webp';
+    if (img.dataset.big === big) return;
+    img.dataset.big = big;
+    if (bigLoaded.has(big)) { img.src = big; return; }
+    const pre = new Image(); pre.src = big;
+    (pre.decode ? pre.decode() : Promise.resolve()).catch(() => {}).then(() => { bigLoaded.add(big); if (img.dataset.big === big) img.src = big; });
+  }
   (function stampAndGallery() {
     const sec = document.getElementById('pro-nas'); if (!sec) return;
     const frame = sec.querySelector('.frame');
@@ -199,11 +226,12 @@
         let el = live.get(idx);
         if (!el) {
           el = document.createElement('div'); el.className = 'gslide';
-          el.innerHTML = `<img src="${PHOTOS[idx]}" alt="Корпоратив Q-team" decoding="async">`;
+          el.innerHTML = `<img src="${PHOTOS[idx]}-s.webp" alt="Корпоратив Q-team" decoding="async">`;
           el.style.transition = 'none'; put(el, String(d ? Math.max(-3, Math.min(3, k + d)) : k));
           root.insertBefore(el, hole); live.set(idx, el); void el.offsetWidth; el.style.transition = '';
         }
         put(el, String(k));
+        if (Math.abs(k) <= 1) sharpen(el.firstElementChild, PHOTOS[idx]);   // middle photo and the next ones are ready before they grow
       });
       live.forEach((el, idx) => { if (!want.has(idx)) { put(el, String(d > 0 ? -3 : 3)); live.delete(idx); setTimeout(() => el.remove(), 950); } });
       const k = Math.round(page / (N - 1) * 9);
@@ -223,7 +251,7 @@
 
   /* ---------- 03 · programme: the row near the middle of the screen opens, like an accordion ---------- */
   (function accordion() {
-    const ids = ['106:397', '106:405', '106:422', '106:430', '106:438'];
+    const ids = ['133:45', '133:53', '133:70', '133:78', '133:86'];   // Figma 133:6
     const rows = ids.map($); if (!rows[0]) return;
     const FULL = [
       'Розігрів залу і квіз на знайомство: два факти про колегу або компанію правдиві, один вигаданий',
@@ -235,22 +263,20 @@
     // one stamp per row, as in Figma «повний текст для всіх пунктів»: own photo, colour and tilt.
     // The stamp sits on the open row's line, between the title and the description; a long title gets a smaller stamp.
     const STAMPS = [
-      { ph: 'assets/acc/a1.webp', col: '#4635c9', rot: -6 },
-      { ph: null, col: '#ec187e', rot: 4.5 },
+      { ph: 'assets/acc/a1.webp', col: '#4635c9', rot: 6 },
+      { ph: 'assets/05/fort.webp', col: '#ec187e', rot: -4.5 },
       { ph: 'assets/acc/a3.webp', col: '#ec187e', rot: -7.4 },
       { ph: 'assets/acc/a4.webp', col: '#4635c9', rot: 3.2 },
       { ph: 'assets/acc/a5.webp', col: '#ec187e', rot: -4 },
     ];
-    const list = $('106:395'), orig = $('106:446'), fortImg = $('106:448').querySelector('img');
+    const list = $('133:43'), orig = $('133:136');
     orig.style.display = 'none';
     list.classList.add('acc-list');
     const parts = rows.map((r, i) => {
       const [pill, title, desc, arrow] = r.children;
       r.classList.add('acc'); pill.classList.add('acc__pill'); title.classList.add('acc__title');
       desc.classList.add('acc__desc'); arrow.classList.add('acc__arrow');
-      const text = desc.querySelector('p'), facts = desc.querySelector('[data-name="Факти"]');
-      if (facts) facts.classList.add('acc__facts');
-      text.textContent = FULL[i];   // full text on every row keeps the rows from changing height
+      desc.querySelector('p').textContent = FULL[i];   // closed rows cut it to two lines, as in Figma
       return { r };
     });
     const stamps = STAMPS.map((d, i) => {
@@ -258,34 +284,30 @@
       el.style.setProperty('--rot', d.rot + 'deg'); el.style.setProperty('--col', d.col);
       el.style.zIndex = 3 + i;
       el.innerHTML = '<span class="astamp__edge"></span><span class="astamp__ph"><img alt="" decoding="async"></span>';
-      const img = el.querySelector('img');
-      if (d.ph) img.src = d.ph; else { img.src = fortImg.getAttribute('src'); img.className = fortImg.getAttribute('class'); }
+      el.querySelector('img').src = d.ph;
       list.appendChild(el); return el;
     });
-    const DESC = 1284, GAP = 28, BULGE = 18, SW = 271.1, SH = 342.2;
+    // Figma 133:136: the stamp of the open row stands on that row's top line, just left of the descriptions
+    const SW = 271.1, SH = 342.2, SC = 314.794 / 342.2, CX = 1175.46 - 60, DY = 9.7;
     function place() {
-      const lb = list.getBoundingClientRect(), z = lb.width / 1800;
-      parts.forEach((p, i) => {
-        const r = rows[i], t = r.querySelector('.acc__title'), rg = document.createRange();
-        rg.selectNodeContents(t);
-        const tr = rg.getBoundingClientRect(), ts0 = new DOMMatrix(getComputedStyle(t).transform).a || 1;
-        const x0 = (tr.left - lb.left) / z, w = (tr.width / z) / ts0;          // title text at scale 1
-        const room = DESC - BULGE - GAP - (x0 + w);                            // free width after the title
-        const sc = Math.max(.62, Math.min(.92, (room - GAP) / SW));
-        const ts = Math.max(1, Math.min(1.17, (DESC - BULGE - GAP * 2 - SW * sc - x0) / w));
-        r.style.setProperty('--ts', ts.toFixed(3));
-        const sw = SW * sc, left = Math.min(DESC - BULGE - sw, x0 + w * ts + GAP + BULGE);
-        const cy = r.offsetTop + r.offsetHeight / 2, sh = SH * sc;
-        const top = Math.min(cy - sh / 2, list.offsetHeight - sh - 24);          // never over the timeline below, tilt included
-        const el = stamps[i];
-        el.style.left = (left + sw / 2 - SW / 2) + 'px'; el.style.top = (top + sh / 2 - SH / 2) + 'px';
-        el.style.setProperty('--sc', sc.toFixed(3));
+      // the open title grows to Figma's 75 px, unless it would run under the stamp
+      const room = CX - SW * SC / 2 - 24;
+      rows.forEach(r => {
+        const t = r.querySelector('.acc__title'), rg = document.createRange(); rg.selectNodeContents(t);
+        const w = rg.getBoundingClientRect().width / (new DOMMatrix(getComputedStyle(t).transform).a || 1) / Z;
+        r.style.setProperty('--ts', clamp((room - t.offsetLeft) / w, .9, 75 / 64).toFixed(3));
+      });
+      stamps.forEach((el, i) => {
+        el.style.left = (CX - SW / 2) + 'px';
+        el.style.top = (rows[i].offsetTop + DY - SH / 2) + 'px';
+        el.style.setProperty('--sc', SC.toFixed(3));
       });
     }
     let cur = -1, lock = 0;
     function open(i) {
       if (i === cur) return; cur = i;
       parts.forEach((p, k) => p.r.classList.toggle('is-open', k === i));
+      place();
       // the open row's stamp drops in, the one before it slides away and waits above again
       stamps.forEach((el, k) => {
         if (k === i) { el.classList.remove('is-gone'); el.classList.add('is-in'); }
@@ -323,6 +345,7 @@
       { t: 'Де проводимо?', o: ['На нашій локації', 'Виїзний', 'Онлайн'] },
       { t: 'Скільки буде учасників?', o: ['4–25 людей', '26–50 людей', '51–100 людей', '100+ людей'] },
     ];
+    QUIZ_Q = Q;
     const prog = $('106:499'), fill = $('106:501'), timer = $('106:502'), title = $('106:503');
     $('106:497').classList.add('quiz-card');
     const answers = [];
@@ -435,6 +458,7 @@
         desc: 'Прийшов до Q-team уже досвідченим ведучим і знайшов улюблений формат: допомагати людям знайомитися, домовлятися й відкривати колег із несподіваного боку.',
         label: 'Улюблена гра', quote: '«Козацький драйв»: подорожуємо Україною, змагаємося, сміємося і розуміємо, як багато у нас спільного.' },
     ];
+    HOSTS_ALL = HOSTS;
     const sec = document.getElementById('veduchi'), frame = sec.querySelector('.frame');
     const slots = [
       { box: $('106:684') },
@@ -525,6 +549,14 @@
     sec.addEventListener('mouseleave', () => { hover = false; });
     function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !hover && !document.hidden) show(cur + 1); }, 10000); }
     fill(); restart();
+  })();
+
+  /* ---------- 05 · filters that no longer fit next to the title move under it, from the left edge ---------- */
+  (function plotFilters() {
+    const head = document.querySelector('.qp__head'), title = document.querySelector('.qp__title'), fl = document.querySelector('.qp__filters');
+    if (!head || !title || !fl) return;
+    const check = () => { fl.classList.remove('is-under'); fl.classList.toggle('is-under', fl.offsetTop > title.offsetTop + title.offsetHeight / 2); };
+    check(); addEventListener('resize', check); if (document.fonts) document.fonts.ready.then(check);
   })();
 
   /* ---------- 08 · the ornament sways, falls and breaks ---------- */
@@ -621,5 +653,238 @@
     new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .3 }).observe(box);
     function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !hover && !playing() && !document.hidden) show(pos + 1); }, 10000); }
     put(n, false); addEventListener('resize', () => put(pos, false)); restart();
+  })();
+  /* ---------- phone frames (Figma 132:4): the same behaviour on the 390 px layouts ---------- */
+  (function phone() {
+    if (!document.querySelector('.sec--m')) return;
+    const num = (el, key) => { const m = (el.getAttribute('class') || '').match(new RegExp(key + '-\\[([\\d.]+)px\\]')); return m ? +m[1] : 0; };
+    // Figma dots: the current one is a long pink pill, the rest small dark circles
+    function dotsCtl(box, count) {
+      const all = [...box.children], big = num(all[0], 'w'), small = num(all[1], 'size');
+      all.forEach((d, i) => { if (i >= count) d.style.display = 'none'; d.classList.add('mdot'); });
+      return k => all.forEach((d, i) => { d.style.width = (i === k ? big : small) + 'px'; d.style.background = i === k ? '#e72788' : '#0b0908'; });
+    }
+    function arrows(p, n, what, fn) {
+      p.classList.add('chev', 'chev--l', 'chev--dark'); n.classList.add('chev', 'chev--r', 'chev--dark');
+      button(p, 'Попереднє: ' + what, () => fn(-1)); button(n, 'Наступне: ' + what, () => fn(1));
+    }
+    function swipe(el, fn) {
+      let x0 = null, y0 = 0;
+      el.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      el.addEventListener('touchend', e => {
+        if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0, dy = e.changedTouches[0].clientY - y0; x0 = null;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) fn(dx < 0 ? 1 : -1);
+      });
+    }
+    function slideImg(img, src, d) {   // the next picture slides in from the side it was asked from
+      if (reduce) { img.src = src; return; }
+      const nu = img.cloneNode(); nu.removeAttribute('loading'); nu.src = src;
+      img.after(nu);
+      const go = () => {
+        nu.animate([{ transform: `translateX(${d * 100}%)` }, { transform: 'none' }], { duration: 600, easing: EASE });
+        img.animate([{ transform: 'none' }, { transform: `translateX(${-d * 100}%)` }], { duration: 600, easing: EASE, fill: 'forwards' }).onfinish = () => img.remove();
+      };
+      (nu.decode ? nu.decode() : Promise.resolve()).catch(() => {}).then(go);
+      return nu;
+    }
+
+    // CTA buttons go to the phone quiz (the link handler picks the visible twin of #kviz)
+    [['146:208', 'Залишити заявку'], ['146:352'], ['146:415'], ['146:469'], ['146:523'], ['146:577'], ['146:913', 'Забронювати дату']].forEach(([id, label]) => {
+      const t = $(id); if (!t) return;
+      const b = t.parentElement;
+      b.dataset.href = '#kviz'; b.setAttribute('role', 'link'); b.tabIndex = 0;
+      b.setAttribute('aria-label', label || 'Розрахувати вартість'); b.classList.add('mbtn');
+    });
+
+    /* 01 · gallery under «Вам до нас»: one photo, arrows, dots, swipe */
+    (function gallery() {
+      const box = $('146:289'); if (!box) return;
+      let img = box.querySelector('img'); box.style.overflow = 'hidden';
+      img.src = PHOTOS[0] + '-s.webp';
+      const N = PHOTOS.length, dots = dotsCtl($('146:292'), 10);
+      let i = 0;
+      function go(d) {
+        i = (i + d + N) % N;
+        img = slideImg(img, PHOTOS[i] + '-s.webp', d) || img;
+        new Image().src = PHOTOS[(i + d + N) % N] + '-s.webp';   // the next one is ready before it is asked for
+        dots(Math.round(i / (N - 1) * 9));
+      }
+      arrows($('146:291'), $('146:303'), 'фото', go);
+      swipe(box, go); dots(0);
+    })();
+
+    /* 03 · programme: tap a row to open it (each open state is its own Figma frame) */
+    (function accordion() {
+      const sec = document.getElementById('programa-m'); if (!sec) return;
+      const frames = [...sec.querySelectorAll('.frame--m')];
+      const key = el => el.dataset.name.replace(/^Рядок · /, '').replace(/ · відкрито$/, '');
+      const openKey = f => key(f.querySelector('[data-name^="Рядок · "][data-name$="· відкрито"]'));
+      const byKey = new Map(frames.map(f => [openKey(f), f]));
+      frames.forEach(f => f.querySelectorAll('[data-name^="Рядок · "]').forEach(r => {
+        const k = key(r), to = byKey.get(k); if (!to) return;
+        r.classList.add('macc');
+        if (to === f) return;
+        button(r, 'Відкрити: ' + k, () => {
+          const top = r.getBoundingClientRect().top;
+          frames.forEach(x => x.classList.toggle('is-on', x === to));
+          // keep the tapped row where the finger was, so the list does not jump
+          const nr = [...to.querySelectorAll('[data-name^="Рядок · "]')].find(x => key(x) === k);
+          if (nr) scrollBy(0, nr.getBoundingClientRect().top - top);
+          if (!reduce && nr) nr.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 500, easing: EASE });
+        });
+      }));
+    })();
+
+    /* 04 · quiz: 3 questions as 2 × 2 circles, then the request form */
+    (function quiz() {
+      const card = $('146:587'); if (!card || !QUIZ_Q.length) return;
+      const prog = $('146:589'), fill = $('146:591'), timer = $('146:592'), title = $('146:593'), first = $('146:594');
+      const track = fill.parentElement, f0 = num(fill, 'w');
+      fill.style.transition = `width .7s ${EASE}`;
+      const setFill = n => { const w = track.offsetWidth || 300, a = f0 / w; fill.style.width = ((a + (1 - a) * n / 3) * 100) + '%'; };
+      const opts = document.createElement('div'); opts.className = 'mq-opts'; first.after(opts);
+      const answers = []; let step = 0, left = 180, tid = null;
+      const tick = () => { timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
+      const startTimer = () => { if (!tid) tid = setInterval(() => { left = Math.max(0, left - 1); tick(); if (!left) clearInterval(tid); }, 1000); };
+      const pick = (label, el) => {
+        if (card.classList.contains('is-busy')) return;
+        answers[step] = label; startTimer(); setFill(step + 1); card.classList.add('is-busy');
+        el.parentElement.querySelectorAll('.is-picked').forEach(x => x.classList.remove('is-picked')); el.classList.add('is-picked');
+        setTimeout(() => { card.classList.remove('is-busy'); step++; render(); }, 420);
+      };
+      // the Figma answers of question 1, with their cut-out photos
+      [...first.children].forEach((v, j) => { v.classList.add('mq-fig'); button(v, QUIZ_Q[0].o[j], () => pick(QUIZ_Q[0].o[j], v)); });
+      function render() {
+        setFill(step);
+        prog.textContent = `Питання ${Math.min(step + 1, 4)} / 4`;
+        first.style.display = step === 0 ? '' : 'none';
+        opts.style.display = step === 0 ? 'none' : '';
+        opts.innerHTML = '';
+        if (step === 0) first.querySelectorAll('.is-picked').forEach(x => x.classList.remove('is-picked'));
+        else if (step < 3) {
+          const q = QUIZ_Q[step];
+          title.textContent = q.t;
+          q.o.forEach((label, j) => {
+            const b = document.createElement('button'); b.type = 'button'; b.className = 'mq-opt';
+            b.innerHTML = `<span class="mq-opt__ph"><img src="assets/quiz/c${step}-${j}.jpg" alt=""></span><span class="mq-opt__t">${label}</span>`;
+            if (answers[step] === label) b.classList.add('is-picked');
+            b.addEventListener('click', () => pick(label, b));
+            opts.appendChild(b);
+          });
+        } else {
+          title.textContent = 'Куди надіслати 4 програми?';
+          const plot = document.querySelector('.qp__pick.is-chosen');
+          opts.innerHTML = `<div class="mq-chips">${answers.map(a => `<span>${a}</span>`).join('')}${plot ? `<span>${plot.dataset.plot}</span>` : ''}</div>
+            <form class="mq-form" novalidate>
+              <label><span class="sr">Ваше ім’я</span><input name="name" autocomplete="name" placeholder="Ваше ім’я" required></label>
+              <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="38 (123) 456-78-90" required></label>
+              <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії (необов’язково)"></label>
+              <p class="mq-err" role="alert" hidden></p>
+              <button class="mq-send" type="submit">Отримати програми</button>
+            </form>`;
+          const f = opts.querySelector('form');
+          f.addEventListener('submit', async e => {
+            e.preventDefault();
+            const name = f.elements.name, phone = f.elements.phone, err = f.querySelector('.mq-err');
+            const badN = !name.value.trim(), badP = phone.value.replace(/\D/g, '').length < 9;
+            name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP);
+            if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
+            err.hidden = true;
+            const data = { occasion: answers[0], place: answers[1], people: answers[2], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
+            if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
+            clearInterval(tid);
+            title.textContent = 'Дякуємо! Заявку отримали';
+            opts.innerHTML = `<p class="mq-done">Надішлемо 4 програми під вашу команду на ${data.phone}</p>`;
+          });
+        }
+        if (step === 0) title.textContent = QUIZ_Q[0].t;
+        if (step > 0) {
+          const back = document.createElement('button'); back.type = 'button'; back.className = 'mq-back'; back.textContent = 'Попереднє питання';
+          back.addEventListener('click', () => { step--; render(); });
+          opts.appendChild(back);
+        }
+        // the form is taller than the answers: the frame grows with the card instead of cutting it off
+        const fr = card.closest('.frame--m'), need = Math.max(653, card.offsetTop + card.offsetHeight + 40);
+        fr.style.height = fr.firstElementChild.style.height = need + 'px';
+        if (!reduce) [...(step ? opts : first).children].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: i * 60, easing: EASE, fill: 'backwards' }));
+      }
+      render();
+    })();
+
+    /* 07 · hosts: arrows, dots, the side thumbnails are the previous and the next host */
+    (function hosts() {
+      const big = $('146:723'); if (!big || !HOSTS_ALL.length) return;
+      const H = HOSTS_ALL, n = H.length;
+      const frame = big.closest('.frame--m'), root = frame.firstElementChild;
+      const nameEl = $('146:725'), tags = $('146:726'), descBox = $('146:731'), desc = $('146:732');
+      const label = $('146:734'), quote = $('146:735'), sticker = $('146:733'), curl = $('146:755'), text = $('146:724');
+      const nextBox = $('146:737'), prevBox = $('146:739');
+      const tpl = tags.firstElementChild.cloneNode(true);
+      tags.style.flexWrap = 'wrap'; tags.style.width = '350px';
+      const t0 = { desc: descBox.offsetTop, tags: tags.offsetTop, h: desc.offsetHeight, tagsH: tags.offsetHeight, sticker: sticker.offsetTop, curl: curl.offsetTop, frame: num(root, 'h') || root.offsetHeight };
+      const dots = dotsCtl($('146:742'), n);
+      let cur = 0;
+      const imgOf = el => el.querySelector('img');
+      function fill() {
+        const h = H[cur];
+        nameEl.textContent = h.name;
+        nameEl.style.fontSize = ''; nameEl.style.whiteSpace = 'nowrap';
+        if (nameEl.scrollWidth > 350) nameEl.style.fontSize = (parseFloat(getComputedStyle(nameEl).fontSize) * 350 / nameEl.scrollWidth).toFixed(2) + 'px';   // long names shrink to the column
+        tags.replaceChildren(...h.tags.map(t => { const k = tpl.cloneNode(true); k.firstElementChild.textContent = t; return k; }));
+        desc.textContent = h.desc;
+        label.textContent = h.label;
+        const cut = h.quote.indexOf('»') + 1;
+        quote.children[0].textContent = h.quote.slice(0, cut); quote.children[1].textContent = h.quote.slice(cut);
+        // longer texts push the sticker and the end of the frame down
+        const dTags = tags.offsetHeight - t0.tagsH;
+        descBox.style.top = (t0.desc + dTags) + 'px';
+        const grow = Math.max(0, dTags + desc.offsetHeight - t0.h);
+        text.style.height = 'auto';
+        sticker.style.top = (t0.sticker + grow) + 'px'; curl.style.top = (t0.curl + grow) + 'px';
+        frame.style.height = root.style.height = (t0.frame + grow) + 'px';
+        [[nextBox, 1], [prevBox, -1]].forEach(([b, d]) => { const im = imgOf(b); im.loading = 'eager'; im.src = H[(cur + d + n) % n].photo; });
+        dots(cur);
+      }
+      function go(d) {
+        cur = (cur + d + n) % n;
+        const bi = imgOf(big);
+        slideImg(bi, H[cur].photo, d);
+        if (!reduce) [text, sticker].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: EASE }));
+        fill(); restart();
+      }
+      big.style.overflow = 'hidden';
+      arrows($('146:741'), $('146:749'), 'ведучий', go);
+      button(nextBox.parentElement, 'Наступний ведучий', () => go(1));
+      button(prevBox.parentElement, 'Попередній ведучий', () => go(-1));
+      swipe(big, go);
+      let seen = false, timer = null;
+      new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .35 }).observe(frame);
+      function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !document.hidden) go(1); }, 10000); }
+      imgOf(big).src = H[0].photo; fill(); restart();
+    })();
+
+    /* 08 · shorts: the same 7 videos as on desktop, one and a bit on screen */
+    (function shorts() {
+      const box = $('146:776'), src = document.querySelector('.shorts__track'); if (!box || !src) return;
+      const vids = [...src.children].slice(0, 7);
+      const n = vids.length;
+      box.innerHTML = '<div class="mshorts"></div>';
+      const track = box.firstElementChild;
+      track.append(...vids.map(v => { const k = v.cloneNode(true); k.tabIndex = 0; k.querySelector('img').loading = 'lazy'; return k; }));
+      const cards = [...track.children], dots = dotsCtl($('146:790'), n);
+      let pos = 0;
+      function put(i) { pos = (i + n) % n; track.style.transform = `translateX(${-pos * 295.93}px)`; dots(pos); }
+      function stop() { cards.forEach(c => { if (c.querySelector('iframe')) c.innerHTML = c.dataset.poster; }); }
+      const go = d => { stop(); put(pos + d); };
+      function play(card) {
+        if (!card || card.querySelector('iframe')) return;
+        stop(); card.dataset.poster = card.innerHTML;
+        card.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${card.dataset.yt}?autoplay=1&playsinline=1&rel=0" title="Відео від команди" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
+      }
+      track.addEventListener('click', e => { const c = e.target.closest('.short'); if (!c) return; const i = cards.indexOf(c); if (i !== pos) put(i); play(c); });
+      track.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); play(e.target.closest('.short')); } });
+      arrows($('146:789'), $('146:801'), 'відео', go);
+      swipe(box, go); put(0);
+    })();
   })();
 })();

@@ -10,6 +10,14 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 /* each Figma frame is a 1920 px canvas zoomed to the window width */
 .frame { width: 1920px; position: relative; zoom: var(--z); }
 .frame img { user-select: none; -webkit-user-drag: none; }
+/* mobile: the 390 px Figma frames, zoomed to the phone width (a tablet gets a centred 560 px column) */
+.sec--m { display: none; }
+.frame--m { width: 390px; zoom: var(--zm, 1); display: none; margin: 0 auto; }
+.frame--m.is-on { display: block; }
+@media (max-width: 899px) {
+  .sec--d { display: none; }
+  .sec--m { display: block; }
+}
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 0; }
 
@@ -54,7 +62,9 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 /* ---------- 03 · programme accordion ---------- */
 .acc-list { overflow: visible !important; }
 /* rows keep one height whatever is open: only colour and transform change, so scrolling never jumps */
-.acc { cursor: pointer; padding-top: 25px !important; padding-bottom: 25px !important; }
+.acc { cursor: pointer; padding-top: 20px !important; padding-bottom: 20px !important; }
+.acc.is-open { padding-top: 30px !important; padding-bottom: 30px !important; min-height: 139px; }   /* Figma 133:6: 107 px closed, 139 px open */
+.acc:not(.is-open) .acc__desc p { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .acc.is-open { z-index: 9; }
 .acc__pill { transition: background-color .7s var(--ease), border-color .7s var(--ease); }
 .acc__pill p { transition: color .7s var(--ease); }
@@ -165,6 +175,8 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 [data-shorts="dots"] button[aria-current="true"] { width: 24.369px; background: #e72788; }
 
 /* ---------- 05 · popular plots: smooth filters, menus and modal ---------- */
+/* the Figma garland hangs over the quiz above it */
+#syuzhety { overflow: visible; z-index: 2; }
 .qp__menu:not([hidden]) { animation: qpMenu .32s var(--ease); transform-origin: top left; }
 @keyframes qpMenu { from { opacity: 0; transform: translateY(-8px) scale(.96); } }
 .qp-in { animation: qpCard .6s var(--ease) both; }
@@ -173,9 +185,43 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .qp__modal:not([hidden]) .qp__dialog { animation: qpDialog .5s var(--ease); }
 @keyframes qpFade { from { opacity: 0; } }
 @keyframes qpDialog { from { opacity: 0; transform: translateY(24px) scale(.96); } }
+/* wrapped under the title: start from the left edge, like the title */
+.qp__filters.is-under { margin-left: 0 !important; justify-content: flex-start !important; }
 .qp__grid { transition: height .5s var(--ease); }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* ---------- phone frames: interactive bits ---------- */
+.mdot { transition: width .45s var(--ease), background-color .45s var(--ease); }
+.mbtn, .macc, .mq-fig { cursor: pointer; }
+.mbtn { transition: transform .2s var(--ease); }
+.mbtn:active { transform: translate(2px, 2px); }
+.mq-fig { transition: transform .3s var(--ease); }
+.mq-fig:active, .mq-opt:active { transform: scale(.96); }
+.mq-fig.is-picked > :first-child, .mq-opt.is-picked .mq-opt__ph { outline: 2.5px solid #ec187e; outline-offset: 3px; border-radius: 50%; }
+.mq-opts { position: relative; display: flex; flex-wrap: wrap; justify-content: center; gap: 18px 14px; width: 100%; }
+.mq-opt { display: flex; flex-direction: column; align-items: center; gap: 10px; width: 140px; padding: 0; border: 0; background: none; cursor: pointer;
+  transition: transform .3s var(--ease); font: 600 14px/1.2 Montserrat, sans-serif; color: #0b0908; text-align: center; }
+.mq-opt__ph { width: 116px; height: 116px; border-radius: 50%; overflow: hidden; border: .5px solid #000; background: #fffefb; box-shadow: 3px 3px 0 #0b0908; }
+.mq-opt__ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mq-back { flex-basis: 100%; margin-top: 4px; padding: 6px; border: 0; background: none; font: 600 13px/1.2 Montserrat, sans-serif; color: #0b0908;
+  text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+.mq-chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; width: 100%; }
+.mq-chips span { padding: 6px 12px; border: 1px solid #0b0908; border-radius: 999px; font: 600 12px/1.2 Montserrat, sans-serif; background: #fff; }
+.mq-form { display: flex; flex-direction: column; gap: 10px; width: 100%; }
+.mq-form input { width: 100%; padding: 8px 2px; border: 0; border-bottom: 1.2px solid #0b0908; background: transparent; outline: none;
+  font: 500 15px/1.2 Montserrat, sans-serif; color: #0b0908; border-radius: 0; }
+.mq-form input::placeholder { color: rgba(11,9,8,.45); }
+.mq-form input:focus { border-color: var(--pink); }
+.mq-form input.is-bad { border-color: #d3086a; }
+.mq-err { margin: 0; font: 500 13px/1.3 Montserrat, sans-serif; color: #d3086a; }
+.mq-send { margin-top: 6px; padding: 15px 20px; border: 1px solid #0b0908; border-radius: 3px; background: var(--pink); color: #fff;
+  font: 700 16px/1 Montserrat, sans-serif; text-transform: uppercase; box-shadow: 5px 5px 0 #0b0908; cursor: pointer; transition: transform .2s var(--ease), box-shadow .2s var(--ease); }
+.mq-send:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 #0b0908; }
+.mq-done { margin: 12px 0; text-align: center; font: 600 18px/1.35 Montserrat, sans-serif; }
+.mshorts { display: flex; gap: 16px; height: 100%; transition: transform .8s var(--ease); }
+.mshorts .short { flex: 0 0 279.94px; border-width: 1.333px; border-radius: 4px; }
+.tl-arrow { display: inline-block; font: 400 13px/1 Arial, sans-serif; transform: scaleY(.85); }

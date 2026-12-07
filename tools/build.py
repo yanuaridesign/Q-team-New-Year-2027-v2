@@ -10,30 +10,34 @@ from patches import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 
-# slug, height of the Figma frame (px), anchor id
+# slug, height of the Figma frame (px), anchor id; mobile twin: slug(s), heights, anchor
 SECTIONS = [
-    ('01-hero', 1030, 'top'),
-    ('02-vam-do-nas', 2030, 'pro-nas'),
-    ('03-yak-proyde', 1123, 'programa'),
-    ('04-kviz', 924, 'kviz'),
-    ('05-syuzhety', 0, 'syuzhety'),       # live block, own height
-    ('06-bezpeka', 1041, 'bezpeka'),
-    ('07-veduchi', 1158, 'veduchi'),
-    ('08-a-mozhe', 1894, 'vidguky'),
+    ('01-hero', 1030, 'top', [('m01-hero', 1879)]),
+    ('02-vam-do-nas', 2030, 'pro-nas', []),            # on mobile it is part of m01-hero
+    ('03-yak-proyde', 1088, 'programa', [('m03a', 866), ('m03b', 910), ('m03c', 866), ('m03d', 903), ('m03e', 866)]),
+    ('04-kviz', 924, 'kviz', [('m04-kviz', 653)]),
+    ('05-syuzhety', 0, 'syuzhety', None),               # live block, own height, shared by both layouts
+    ('06-bezpeka', 1041, 'bezpeka', [('m06-bezpeka', 1570)]),
+    ('07-veduchi', 1158, 'veduchi', [('m07-veduchi', 967)]),
+    ('08-a-mozhe', 1894, 'vidguky', [('m08-a-mozhe', 2182)]),
 ]
 
+def body(slug):
+    return patch(slug, (ROOT / 'sections' / f'{slug}.html').read_text(encoding='utf-8'))
+
+NL = '\n'
 parts = []
-for slug, h, anchor in SECTIONS:
-    f = ROOT / 'sections' / f'{slug}.html'
-    if not f.exists():
+for slug, h, anchor, mob in SECTIONS:
+    if mob is None:  # responsive block with its own layout, not a zoomed canvas
+        parts.append(f'<div class="sec sec--live" id="{anchor}" data-slug="{slug}">{NL}{body(slug)}{NL}</div>')
         continue
-    body = patch(slug, f.read_text(encoding='utf-8'))
-    if not h:  # responsive block with its own layout, not a zoomed canvas
-        parts.append(f'<div class="sec sec--live" id="{anchor}" data-slug="{slug}">\n{body}\n</div>')
-        continue
-    style = f' style="height:{h}px"'
-    parts.append(f'<section class="sec" id="{anchor}" data-slug="{slug}"><div class="frame"{style}>\n{body}\n</div></section>')
+    parts.append(f'<section class="sec sec--d" id="{anchor}" data-slug="{slug}"><div class="frame" style="height:{h}px">{NL}{body(slug)}{NL}</div></section>')
+    if mob:
+        on = 1 if len(mob) > 1 else 0   # the accordion opens on «Форт Боярд», as on desktop
+        frames = ''.join(f'<div class="frame frame--m{" is-on" if i == on else ""}" data-slug="{ms}" style="height:{mh}px">{NL}{body(ms)}{NL}</div>'
+                         for i, (ms, mh) in enumerate(mob))
+        parts.append(f'<section class="sec sec--m" id="{anchor}-m" data-slug="{mob[0][0]}">{frames}</section>')
 
 tpl = (ROOT / 'tools' / 'index.tpl.html').read_text(encoding='utf-8')
-(ROOT / 'index.html').write_text(tpl.replace('<!--SECTIONS-->', '\n'.join(parts)), encoding='utf-8')
+(ROOT / 'index.html').write_text(tpl.replace('<!--SECTIONS-->', NL.join(parts)), encoding='utf-8')
 print('index.html:', len(parts), 'sections')

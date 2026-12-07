@@ -129,7 +129,7 @@ jsx = re.sub(r'<(div|p|span|a|button|section)(\s[^<>]*?)?\s*/>', lambda m: f'<{m
 # fonts: Figma "Family:Style" → real family; weight comes from font-* classes already present
 jsx = re.sub(r"font-\['(Montserrat|Caveat)[^']*'\]", lambda m: f"font-['{m.group(1)}']", jsx)
 # root element: fixed 1920 canvas
-jsx = jsx.replace('relative size-full', 'relative w-[1920px] h-full', 1)
+jsx = jsx.replace('relative size-full', 'relative w-[%dpx] h-full' % (390 if slug.startswith('m') else 1920), 1)
 
 out = ROOT / 'sections' / f'{slug}.html'
 out.parent.mkdir(exist_ok=True)
