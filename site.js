@@ -29,6 +29,20 @@
     });
   })();
 
+  /* ---------- sharp vectors: brush strokes load as light webp; once the page is in, each one that comes on screen
+     is swapped for its SVG, so a zoomed phone screen shows clean edges (tiny icons keep the webp) ---------- */
+  (function crisp() {
+    const imgs = [...document.querySelectorAll('img[data-svg]')]; if (!imgs.length || !window.IntersectionObserver) return;
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      const im = e.target, r = e.boundingClientRect; io.unobserve(im);
+      if (r.width < 40 && r.height < 40) return;
+      const v = new Image(); v.onload = () => { im.src = v.src; }; v.src = im.dataset.svg;
+    }), { rootMargin: '300px 0px' });
+    const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
+    Promise.all([preDone, loaded]).then(() => setTimeout(() => imgs.forEach(i => io.observe(i)), 800));
+  })();
+
   let ZM = 1;
   const isMobile = () => root.clientWidth < 900;
   const forcedW = +new URLSearchParams(location.search).get('w');   // ?w=390: preview a phone width in a wide window

@@ -41,7 +41,12 @@ for slug, h, anchor, mob in SECTIONS:
 # glitter stars traced into huge SVGs ship as the WebPs tools/rasterize_svgs.py draws from them
 import re
 def light(html):
-    return re.sub(r'(assets/[\w/-]+)\.svg', lambda m: m.group(1) + '.webp' if (ROOT / (m.group(1) + '.webp')).exists() else m.group(0), html)
+    # pictures load as light webp; data-svg keeps the vector, which site.js swaps in later so zooming stays sharp
+    def img(m):
+        return f'src="{m.group(1)}.webp" data-svg="{m.group(1)}.S_V_G"' if (ROOT / (m.group(1) + '.webp')).exists() else m.group(0)
+    html = re.sub(r'src="(assets/[\w/-]+)\.svg"', img, html)
+    html = re.sub(r'(assets/[\w/-]+)\.svg', lambda m: m.group(1) + '.webp' if (ROOT / (m.group(1) + '.webp')).exists() else m.group(0), html)
+    return html.replace('.S_V_G"', '.svg"')
 parts = [light(p) for p in parts]
 
 tpl = (ROOT / 'tools' / 'index.tpl.html').read_text(encoding='utf-8')
