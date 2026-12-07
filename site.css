@@ -157,6 +157,14 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 
 /* ---------- 07 · hosts ---------- */
 .host-name { white-space: normal !important; line-height: 1.05 !important; }
+.host-ctl { gap: 24.369px !important; align-items: center !important; overflow: visible !important; }
+.host-ctl > [data-node-id] { width: 44.677px !important; height: 44.677px !important; border: 1px solid #0b0908 !important; background: transparent !important; }
+.host-ctl > [data-node-id].chev::after { border-color: #0b0908; width: 26%; height: 26%; }
+.host-ctl > [data-node-id]:hover { background: #efede8 !important; }
+.host-dots { display: flex; align-items: center; gap: 8.123px; }
+.host-dots i { width: 8.123px; height: 8.123px; border-radius: 99px; background: #0b0908; transition: width .45s var(--ease), background-color .45s var(--ease); }
+.host-dots i.is-on { width: 24.369px; background: #e72788; }
+#veduchi [data-node-id="106:716"] > span { color: #000; }
 .host-tags { flex-wrap: wrap; row-gap: 8.621px; overflow: visible !important; }
 [data-host] { transition: transform .5s var(--ease); }
 [data-host]:hover { transform: translateY(-6px); }

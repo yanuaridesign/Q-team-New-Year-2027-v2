@@ -382,7 +382,7 @@
     let step = 0, left = 180, tid = null;
     const tick = () => { timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
     const startTimer = () => { if (!tid) tid = setInterval(() => { left = Math.max(0, left - 1); tick(); if (!left) clearInterval(tid); }, 1000); };
-    const setFill = n => { fill.style.width = (373.7 + (1434 - 373.7) * Math.min(n, 3) / 3) + 'px'; };
+    const setFill = n => { fill.style.width = (373.7 + (1434 - 373.7) * Math.min(n, 4) / 4) + 'px'; };
     fill.style.transition = `width .7s ${EASE}`;
     function render() {
       box.querySelectorAll('.q-step').forEach(o => {
@@ -511,6 +511,17 @@
         desc: 'Прийшов до Q-team уже досвідченим ведучим і знайшов улюблений формат: допомагати людям знайомитися, домовлятися й відкривати колег із несподіваного боку.',
         label: 'Улюблена гра', quote: '«Козацький драйв»: подорожуємо Україною, змагаємося, сміємося і розуміємо, як багато у нас спільного.' },
     ];
+    // per-host layout from the Figma states 139:2 … 139:454: text offsets, sticker and its arrow
+    // st: sticker origin, inner width, quote width; cu: arrow transform (Figma relativeTransform) and size
+    const DAR = { st: [1518.49, 660.57, 345.61, 311.32], cu: [-0.712, -0.702, 1551.437, -0.702, 0.712, 669.836, 75.86, 64.05] };
+    const LAYOUT = [
+      { name: 0, tags: 86.86, desc: 158.28, descW: 518.5, tagsW: 544, ...DAR },
+      { name: 0, wrap: 1, tags: 118, desc: 194, descW: 699.35, tagsW: 673, st: [1368.99, 600.81, 467.74, 439.68], cu: [-0.929, -0.37, 1352.744, -0.37, 0.929, 634.339, 75.86, 64.05] },
+      { name: 0, tags: 87, desc: 158.55, descW: 518.5, tagsW: 544, ...DAR },
+      { name: 0, tags: 87, desc: 213, descW: 664.89, tagsW: 544, st: [1508.49, 660.57, 345.61, 311.32], cu: [-0.815, -0.579, 1491.406, -0.579, 0.815, 659.96, 94.13, 79.47] },
+      { name: 50, tags: 118, desc: 188.55, descW: 559.86, tagsW: 544, nameW: 559.86, st: [1518.49, 621.06, 345.61, 311.32], cu: [-1, -0.023, 1514.611, -0.023, 1, 634.881, 75.86, 64.05] },
+      { name: 0, tags: 87, desc: 213.1, descW: 633.65, tagsW: 544, st: [1485.31, 612.37, 368.79, 326.35], cu: [-0.941, -0.338, 1494.471, -0.338, 0.941, 615.709, 75.86, 64.05] },
+    ];
     HOSTS_ALL = HOSTS;
     const sec = document.getElementById('veduchi'), frame = sec.querySelector('.frame');
     const slots = [
@@ -525,15 +536,30 @@
     const text = $('106:702'), nameEl = $('106:703'), tagsEl = $('106:704'), descBox = $('106:709'), descEl = $('106:710');
     const labelEl = $('106:715'), quoteEl = $('106:716'), sw = $('106:711'), sticker = $('106:714');
     const tagTpl = tagsEl.firstElementChild.cloneNode(true);
-    // long names and three tags wrap instead of running under the «Улюблена гра» sticker
-    const room = sticker.offsetLeft - text.offsetLeft - 32;
-    nameEl.classList.add('host-name'); nameEl.style.maxWidth = room + 'px';
-    tagsEl.classList.add('host-tags'); tagsEl.style.maxWidth = room + 'px';
-    const fade = [text, sticker];
+    const curl = $('106:717'), stBox = sticker.firstElementChild.firstElementChild, curlIn = curl.firstElementChild.firstElementChild;
+    nameEl.classList.add('host-name'); tagsEl.classList.add('host-tags');
+    // the sticker and its arrow are placed with the Figma transforms, so each host gets its own
+    [sticker.firstElementChild, curl.firstElementChild].forEach(el => Object.assign(el.style, { transform: 'none', rotate: 'none', scale: 'none' }));
+    Object.assign(sticker.style, { transformOrigin: '0 0', transform: 'matrix(0.999, -0.035, 0.035, 0.999, 0, 0)', height: 'auto', display: 'block' });
+    Object.assign(curl.style, { transformOrigin: '0 0', display: 'block' });
+    const fade = [text, sticker, curl];
     let cur = 0;
     function layout() {
-      const t1 = nameEl.offsetHeight + 26, t2 = t1 + tagsEl.offsetHeight + 26, t3 = Math.max(328.65, t2 + descEl.offsetHeight + 54);
+      const L = LAYOUT[cur];
+      nameEl.style.top = L.name + 'px'; nameEl.style.width = (L.nameW || 544) + 'px';
+      nameEl.style.setProperty('white-space', L.wrap ? 'normal' : 'nowrap', 'important');   // one line wherever Figma has one
+      tagsEl.style.width = L.tagsW + 'px';
+      descEl.style.width = L.descW + 'px';
+      // the Figma offsets, unless a longer text needs more room
+      const t1 = Math.max(L.tags, L.name + nameEl.offsetHeight + 18), t2 = Math.max(L.desc, t1 + tagsEl.offsetHeight + 18);
+      const t3 = Math.max(344.32, t2 + descEl.offsetHeight + 30);
       tagsEl.style.top = t1 + 'px'; descBox.style.top = t2 + 'px'; sw.style.top = t3 + 'px';
+      const [sx, sy, sw0, qw] = L.st;
+      Object.assign(sticker.style, { left: sx + 'px', top: sy + 'px', width: sw0 + 'px' });
+      stBox.style.width = sw0 + 'px'; quoteEl.style.width = qw + 'px';
+      const [a, b, tx, c, d, ty, cw, ch] = L.cu;
+      Object.assign(curl.style, { left: '0px', top: '0px', width: cw + 'px', height: ch + 'px', transform: `matrix(${a}, ${c}, ${b}, ${d}, ${tx}, ${ty})` });
+      curlIn.style.width = cw + 'px'; curlIn.style.height = ch + 'px';
       const h = Math.max(1158, text.offsetTop + t3 + 60.35 + 70) + 'px';
       frame.style.height = h; frame.firstElementChild.style.height = h;
     }
@@ -555,6 +581,7 @@
       const cut = h.quote.indexOf('»') + 1;
       quoteEl.children[0].textContent = h.quote.slice(0, cut);
       quoteEl.children[1].textContent = h.quote.slice(cut);
+      const dl = sw.querySelectorAll('.host-dots i'); dl.forEach((d, i) => d.classList.toggle('is-on', i === cur));
       layout();
     }
     // photos travel between their places: the next host grows from its thumbnail into the big frame,
@@ -591,7 +618,11 @@
       setTimeout(() => { busy = false; }, 1000);
     }
     const back = $('106:712'), fwd = $('106:713');
-    back.classList.add('chev', 'chev--l', 'chev--dark'); fwd.classList.add('chev', 'chev--r');
+    back.classList.add('chev', 'chev--l', 'chev--dark'); fwd.classList.add('chev', 'chev--r', 'chev--dark');
+    // the Figma host states: two outline circles with the six dots between them
+    sw.classList.add('host-ctl');
+    const dotsEl = document.createElement('div'); dotsEl.className = 'host-dots'; dotsEl.setAttribute('aria-hidden', 'true');
+    dotsEl.innerHTML = HOSTS.map(() => '<i></i>').join(''); back.after(dotsEl);
     button(back, 'Попередній ведучий', () => { show(cur - 1); restart(); });
     button(fwd, 'Наступний ведучий', () => { show(cur + 1); restart(); });
     slots.slice(1).forEach(s => button(s.box, 'Показати ведучого', () => { show(+s.box.dataset.host); restart(); }));
@@ -601,7 +632,10 @@
     sec.addEventListener('mouseenter', () => { hover = true; });
     sec.addEventListener('mouseleave', () => { hover = false; });
     function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !hover && !document.hidden) show(cur + 1); }, 10000); }
-    fill(); restart();
+    // ?host=2 opens on a given host and stays there, to check every Figma state
+    const forced = +new URLSearchParams(location.search).get('host');
+    if (forced >= 1 && forced <= HOSTS.length) { cur = forced - 1; fill(); } else { fill(); restart(); }
+    if (document.fonts) document.fonts.ready.then(layout);   // the offsets depend on the loaded fonts
   })();
 
   /* ---------- 05 · filters that no longer fit next to the title move under it, from the left edge ---------- */
@@ -794,7 +828,7 @@
       const prog = $('146:589'), fill = $('146:591'), timer = $('146:592'), title = $('146:593'), first = $('146:594');
       const track = fill.parentElement, f0 = num(fill, 'w');
       fill.style.transition = `width .7s ${EASE}`;
-      const setFill = n => { const w = track.offsetWidth || 300, a = f0 / w; fill.style.width = ((a + (1 - a) * Math.min(n, 3) / 3) * 100) + '%'; };
+      const setFill = n => { const w = track.offsetWidth || 300, a = f0 / w; fill.style.width = ((a + (1 - a) * Math.min(n, 4) / 4) * 100) + '%'; };
       const opts = document.createElement('div'); opts.className = 'mq-opts'; first.after(opts);
       const answers = []; let step = 0, left = 180, tid = null;
       const tick = () => { timer.textContent = Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0'); };
