@@ -197,7 +197,6 @@
       const rot = 3 * (1 - p) - Math.sin(p * Math.PI) * 4 * (1 - p);
       const sc = p > .9 ? 1 + (1 - p) * .4 : 1;
       st.style.transform = `translate(${(X1 - X0) * p}px,${y}px) rotate(${rot}deg) scale(${sc})`;
-      st.style.setProperty('--sh', (1 - p) * 26 + 8 * Math.sin(p * Math.PI));
       st.classList.toggle('is-landed', landed);
       hole.style.opacity = landed || off ? 0 : 1;
       st.style.visibility = off ? 'hidden' : '';

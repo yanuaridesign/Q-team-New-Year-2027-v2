@@ -42,9 +42,7 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 @media (hover: none) { .tree-ready > div:hover { transform: none; } }
 
 /* ---------- 02 · stamp + gallery ---------- */
-.mstamp { position: absolute; z-index: 6; transform-origin: 50% 50%; will-change: transform; pointer-events: none;
-  filter: drop-shadow(0 calc(var(--sh, 26) * 1px) calc(var(--sh, 26) * 1.3px) rgba(0,0,0,.28)); }
-.mstamp.is-landed { filter: none; }
+.mstamp { position: absolute; z-index: 6; transform-origin: 50% 50%; will-change: transform; pointer-events: none; }
 .mstamp__ph { position: absolute; inset: 0; background: url(assets/02-vam-do-nas/img2110.webp) no-repeat;
   background-size: 1800px 1282.5px; -webkit-mask: url(assets/02-vam-do-nas/img1.svg) 0 0 / 100% 100% no-repeat;
   mask: url(assets/02-vam-do-nas/img1.svg) 0 0 / 100% 100% no-repeat; }
