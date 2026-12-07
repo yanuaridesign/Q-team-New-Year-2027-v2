@@ -271,3 +271,14 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 #kviz-m { position: relative; z-index: 3; overflow-x: clip; overflow-y: visible; }   /* sides stay clipped: no sideways scroll */
 .qp__garland--m { display: none !important; }
 #popular-plots { overflow-x: clip; overflow-y: visible; }   /* the desktop garland is 109vw wide: no sideways scroll */
+
+/* round arrows, pills and thumbnails sit flush with the edge of a clipping row: when iOS zooms the page, rounding
+   shaves off their outline. Nothing else overflows those rows, so they can draw outside. */
+:is(div):has(> .chev, > .acc__pill, > .acc__arrow, > [data-node-id="146:737"]) { overflow: visible !important; }
+
+/* no stretched pictures: the first phone gallery photo kept Figma's crop for another file, and three client
+   logos (object-bottom without a fit) were squeezed into their boxes */
+img[src*="gallery/"]:not(.gslide > img) { inset: 0 !important; width: 100% !important; height: 100% !important; object-fit: cover; }
+img.object-bottom { object-fit: contain; object-position: center bottom; }
+
+[data-node-id="146:363"] img { left: 2px !important; }   /* phone «ПРОЙДЕ»: the Р stood against the О */
