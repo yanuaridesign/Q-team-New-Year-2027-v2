@@ -49,6 +49,7 @@ js = js.replace('src="assets/', 'src="${QB}assets/')
 left = [m.start() for m in re.finditer('assets/', js) if not (js.endswith("QB+'", 0, m.start()) or js.endswith('${QB}', 0, m.start()))]
 assert not left, 'relative asset paths left in site.js: ' + ', '.join(js[k - 20:k + 20] for k in left)
 
+PRE_HTML = '<div id="qpre" role="status" aria-label="Завантаження" style="position:fixed;inset:0;z-index:2147483600;background:#fff;display:flex;align-items:center;justify-content:center;transition:background-color .45s ease,opacity .45s ease"><svg viewBox="0 0 50 50" width="54" height="54" aria-hidden="true" style="animation:qpre-spin .9s linear infinite;transition:opacity .3s"><circle cx="25" cy="25" r="20" fill="none" stroke="#ec187e" stroke-opacity=".18" stroke-width="4"/><circle cx="25" cy="25" r="20" fill="none" stroke="#ec187e" stroke-width="4" stroke-linecap="round" stroke-dasharray="78 126"/></svg><style>@keyframes qpre-spin{to{transform:rotate(360deg)}}</style></div>'
 FONTS = 'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap'
 out = f"""/* Q-team · Новорічний корпоратив 2027. Tilda (T123):
    <div id="qteam" data-popup="#popup:callback"></div>
@@ -62,6 +63,8 @@ var stage=document.getElementById('qteam')||document.getElementById('stage');
 if(!stage)return console.warn('Q-team landing: no <div id="qteam"> on the page.');
 if(stage.dataset.qteamDone)return console.warn('Q-team landing: the script is on the page twice, keep one Tilda block with it.');
 stage.dataset.qteamDone='1';
+// the same preloader as the bare site: a pink ring on white until the first screen is in
+if(!document.getElementById('qpre')){{document.body.insertAdjacentHTML('afterbegin',{json.dumps(PRE_HTML, ensure_ascii=False)});window.QPRE_T=Date.now();}}
 window.QTEAM_POPUP=stage.getAttribute('data-popup')||'#popup:callback';
 stage.classList.add('page','qteam');
 var link=function(href){{var l=[].filter.call(document.querySelectorAll('link[rel=stylesheet]'),function(x){{return x.href===href;}})[0];

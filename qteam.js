@@ -10,6 +10,8 @@ var stage=document.getElementById('qteam')||document.getElementById('stage');
 if(!stage)return console.warn('Q-team landing: no <div id="qteam"> on the page.');
 if(stage.dataset.qteamDone)return console.warn('Q-team landing: the script is on the page twice, keep one Tilda block with it.');
 stage.dataset.qteamDone='1';
+// the same preloader as the bare site: a pink ring on white until the first screen is in
+if(!document.getElementById('qpre')){document.body.insertAdjacentHTML('afterbegin',"<div id=\"qpre\" role=\"status\" aria-label=\"Завантаження\" style=\"position:fixed;inset:0;z-index:2147483600;background:#fff;display:flex;align-items:center;justify-content:center;transition:background-color .45s ease,opacity .45s ease\"><svg viewBox=\"0 0 50 50\" width=\"54\" height=\"54\" aria-hidden=\"true\" style=\"animation:qpre-spin .9s linear infinite;transition:opacity .3s\"><circle cx=\"25\" cy=\"25\" r=\"20\" fill=\"none\" stroke=\"#ec187e\" stroke-opacity=\".18\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"20\" fill=\"none\" stroke=\"#ec187e\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"78 126\"/></svg><style>@keyframes qpre-spin{to{transform:rotate(360deg)}}</style></div>");window.QPRE_T=Date.now();}
 window.QTEAM_POPUP=stage.getAttribute('data-popup')||'#popup:callback';
 stage.classList.add('page','qteam');
 var link=function(href){var l=[].filter.call(document.querySelectorAll('link[rel=stylesheet]'),function(x){return x.href===href;})[0];
@@ -43,6 +45,24 @@ function runSite(QB){
   const wait = ms => new Promise(r => setTimeout(r, ms));
   let Z = 1;
   let HOSTS_ALL = [], QUIZ_Q = [];   // shared by the desktop blocks and their phone versions
+
+  /* ---------- preloader: the pink ring stays until the first screen's pictures and fonts are in
+     (at least 0.9 s, at most 4 s), then the white turns into the page colour and the page shows ---------- */
+  const preDone = (function () {
+    const el = document.getElementById('qpre'); if (!el) return Promise.resolve();
+    const t0 = window.QPRE_T || Date.now();
+    const pics = [...document.querySelectorAll('#top img, #top-m img')].filter(i => i.closest('.sec').offsetParent && i.loading !== 'lazy');
+    const ok = im => im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); });
+    const ready = Promise.all(pics.map(ok)).then(() => document.fonts && document.fonts.ready)
+      .then(() => wait(Math.max(0, 900 - (Date.now() - t0))));
+    return Promise.race([ready, wait(Math.max(0, 4000 - (Date.now() - t0)))]).then(() => {
+      el.firstElementChild.style.opacity = 0;
+      el.style.backgroundColor = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fbfaf7';
+      setTimeout(() => { el.style.opacity = 0; el.style.pointerEvents = 'none'; }, 380);
+      setTimeout(() => el.remove(), 900);
+      return wait(380);
+    });
+  })();
 
   let ZM = 1;
   const isMobile = () => root.clientWidth < 900;
@@ -192,8 +212,9 @@ function runSite(QB){
     }
     const imgs = [...document.querySelectorAll('#top img')];
     const ready = im => im.complete ? Promise.resolve() : new Promise(r => { im.onload = im.onerror = r; });
-    Promise.all(imgs.map(ready)).then(() => document.fonts && document.fonts.ready).then(start);
-    setTimeout(start, 3500);
+    // the tree falls in once the preloader lifts
+    Promise.all(imgs.map(ready)).then(() => document.fonts && document.fonts.ready).then(() => preDone).then(start);
+    preDone.then(() => setTimeout(start, 1500));
   })();
 
   /* ---------- snow: the designer's snowflakes from Figma, small, falling behind everything ---------- */
@@ -940,6 +961,43 @@ function runSite(QB){
       swipe(box, go); dots(0);
     })();
 
+    /* 01 · polaroids on the phone tree: a tap brings one closer, as the mouse does on desktop */
+    (function mtree() {
+      const tree = $('146:15'); if (!tree) return;
+      const frame = tree.closest('.frame--m'); let on = null;
+      const close = () => { if (on) { on.classList.remove('is-big'); on = null; } };
+      [...tree.children].forEach(p => {
+        p.classList.add('mtree-ph');
+        p.addEventListener('click', e => {
+          e.stopPropagation();
+          if (on === p) return close();
+          close();
+          // it grows towards the middle of the screen, so the edge never cuts it
+          const f = frame.getBoundingClientRect(), r = p.getBoundingClientRect();
+          const ox = clamp((r.left - f.left) / Math.max(1, f.width - r.width), 0, 1);
+          p.style.transformOrigin = `${(ox * 100).toFixed(1)}% 50%`;
+          p.classList.add('is-big'); on = p;
+        });
+      });
+      document.addEventListener('click', close);
+      addEventListener('scroll', close, { passive: true });
+    })();
+
+    /* 01 · advantages under the hero: soft lines between them, like the programme rows but lighter */
+    (function advLines() {
+      const ids = ['146:244', '146:247', '146:241', '146:256', '146:263', '146:250', '146:253'];
+      const els = ids.map($).filter(Boolean); if (els.length < 2) return;
+      const box = els[0].parentElement, lines = [];
+      function place() {
+        const it = els.map(e => ({ t: e.offsetTop, b: e.offsetTop + e.offsetHeight, l: e.offsetLeft, w: e.offsetWidth })).sort((a, b) => a.t - b.t);
+        it.slice(1).forEach((x, i) => {
+          const l = lines[i] || (lines[i] = box.appendChild(Object.assign(document.createElement('i'), { className: 'adv-line' })));
+          Object.assign(l.style, { top: ((it[i].b + x.t) / 2).toFixed(1) + 'px', left: it[0].l + 'px', width: it[0].w + 'px' });
+        });
+      }
+      place(); document.fonts && document.fonts.ready.then(place);
+    })();
+
     /* 03 · programme: tap a row to open it (each open state is its own Figma frame) */
     (function accordion() {
       const sec = document.getElementById('programa-m'); if (!sec) return;
@@ -960,6 +1018,28 @@ function runSite(QB){
           if (!reduce && nr) nr.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 500, easing: EASE });
         });
       }));
+      // as on desktop: while scrolling, the row that has crossed the middle of the screen opens
+      const rowsOf = f => [...f.querySelectorAll('[data-name^="Рядок · "]')].filter(r => byKey.has(key(r)));
+      function openByScroll(k) {
+        const to = byKey.get(k); if (!to || to.classList.contains('is-on') && to.offsetParent) return;
+        frames.forEach(x => x.classList.toggle('is-on', x === to));
+        const nr = rowsOf(to).find(x => key(x) === k);
+        if (!reduce && nr) {
+          nr.animate([{ opacity: .4 }, { opacity: 1 }], { duration: 500, easing: EASE });
+          const ph = [...to.querySelectorAll('img')].find(im => { const a = im.getBoundingClientRect(), b = nr.getBoundingClientRect(); return a.top < b.bottom && a.bottom > b.top && a.width > 80; });
+          if (ph) ph.animate([{ opacity: 0, transform: 'scale(.9) rotate(-3deg)' }, { opacity: 1, transform: 'none' }], { duration: 600, easing: EASE });
+        }
+      }
+      onFrame.push(force => {
+        if (!force || !sec.offsetParent) return;
+        const vis = frames.find(f => f.offsetParent); if (!vis) return;
+        const s = sec.getBoundingClientRect(); if (s.bottom < 0 || s.top > innerHeight) return;
+        const mid = innerHeight / 2, rows = rowsOf(vis);
+        rows.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+        let k = rows.length ? key(rows[0]) : null;   // until a row reaches the middle, the first one is open
+        rows.forEach(r => { if (r.getBoundingClientRect().top < mid) k = key(r); });
+        if (k) openByScroll(k);
+      });
     })();
 
     /* 04 · quiz: 3 questions as 2 × 2 circles, then the request form */
@@ -1086,12 +1166,31 @@ function runSite(QB){
         [[nextBox, 1], [prevBox, -1]].forEach(([b, d]) => { const im = imgOf(b); im.loading = 'eager'; im.src = H[(cur + d + n) % n].photo; });
         dots(cur);
       }
+      // as on desktop, the photos travel: the next host grows from its thumbnail into the big frame,
+      // the current one shrinks into the thumbnail on the other side, a new thumbnail fades in
+      let busy = false;
+      const R = el => el.getBoundingClientRect();
+      function flip(box, r, z) {
+        const now = R(box), sx = r.width / now.width, sy = r.height / now.height;
+        const dx = (r.left - now.left) / ZM, dy = (r.top - now.top) / ZM;
+        box.style.zIndex = z;
+        box.animate([{ transformOrigin: '0 0', transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})` },
+                     { transformOrigin: '0 0', transform: 'none' }], { duration: 900, easing: EASE })
+          .onfinish = () => { box.style.zIndex = ''; };
+      }
       function go(d) {
+        if (busy) return;
         cur = (cur + d + n) % n;
-        const bi = [...big.querySelectorAll('img')].pop();   // the newest picture
-        slideImg(bi, H[cur].photo, d);
+        const was = { big: R(big), from: R(d > 0 ? nextBox : prevBox) };
+        const bi = [...big.querySelectorAll('img')]; bi.slice(0, -1).forEach(i => i.remove());
+        bi[bi.length - 1].src = H[cur].photo;   // already loaded as the thumbnail
         if (!reduce) [text, sticker].forEach(el => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, easing: EASE }));
         fill(); restart();
+        if (reduce) return;
+        busy = true; setTimeout(() => { busy = false; }, 900);
+        flip(big, was.from, 6);
+        flip(d > 0 ? prevBox : nextBox, was.big, 5);
+        (d > 0 ? nextBox : prevBox).animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 700, delay: 250, easing: EASE, fill: 'backwards' });
       }
       big.style.overflow = 'hidden';
       arrows($('146:741'), $('146:749'), 'ведучий', go);

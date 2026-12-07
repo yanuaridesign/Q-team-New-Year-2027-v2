@@ -11378,6 +11378,12 @@ img.object-bottom { object-fit: contain; object-position: center bottom; }
 
 [data-node-id="146:363"] img { left: 2px !important; }   /* phone «ПРОЙДЕ»: the Р stood against the О */
 
+.adv-line { position: absolute; height: 1px; background: rgba(11, 9, 8, .14); pointer-events: none; }   /* phone advantages: lighter than the programme lines */
+.mtree-ph { transition: scale .45s var(--ease); cursor: zoom-in; }
+.mtree-ph.is-big { scale: 2.6; z-index: 40; }
+/* phone «Розрахувати вартість»: the same black shadow as «Залишити заявку» on the first screen */
+:is([data-node-id="146:353"], [data-node-id="146:416"], [data-node-id="146:470"], [data-node-id="146:524"], [data-node-id="146:578"]) { box-shadow: 4px 4px 0 #0b0908; }
+
 /* ---- Tilda guard ---- */
 :where(.qteam) :is(div,span,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,code,img,b,u,i,center,table,tr,th,td,video,ul,ol,li,button,strong,form,label,input,textarea,section,svg){margin:revert-layer;padding:revert-layer;border:revert-layer}
 :where(.qteam) :is(a){color:revert-layer;text-decoration:revert-layer;outline:revert-layer}
