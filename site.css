@@ -263,3 +263,11 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 [data-node-id="36:1328"] { box-shadow: 6px 6px 0 #0b0908; transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
 [data-node-id="36:1327"]:hover [data-node-id="36:1328"] { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 #0b0908; }
 [data-node-id="146:210"] { box-shadow: 4px 4px 0 #0b0908; }
+
+/* ---------- phone · one garland between the quiz and «Популярні сюжети» ----------
+   Figma 137:1354: four pieces of the garland hang below the quiz frame; here they are not clipped and lie over
+   the top of the next block. The small desktop stub (.qp__garland--m) would draw a second line, so it is gone. */
+#kviz-m .frame--m, #kviz-m .frame--m > div { overflow: visible; }
+#kviz-m { position: relative; z-index: 3; overflow-x: clip; overflow-y: visible; }   /* sides stay clipped: no sideways scroll */
+.qp__garland--m { display: none !important; }
+#popular-plots { overflow-x: clip; overflow-y: visible; }   /* the desktop garland is 109vw wide: no sideways scroll */

@@ -73,9 +73,27 @@
     if (btn) btn.click(); else tf.requestSubmit ? tf.requestSubmit() : tf.submit();
   }
 
+  /* ---------- the Tilda pop-up (#popup:callback, or the one named in data-popup of the Tilda block) ---------- */
+  const popupHook = () => window.QTEAM_POPUP || '#popup:callback';
+  const hasPopup = hook => !!document.querySelector(`.t-popup[data-tooltip-hook="${hook}"]`);
+  function openPopup() {   // Tilda opens its pop-ups from any click on a link to their hook
+    if (!hasPopup(popupHook())) return false;
+    const l = document.createElement('a'); l.href = popupHook(); l.style.display = 'none';
+    document.body.appendChild(l); l.click(); l.remove();
+    return true;
+  }
+  // a pop-up link on a page without that pop-up (the bare Vercel site): the quiz takes the lead instead
+  document.addEventListener('click', e => {
+    const a = e.target.closest('a[href^="#popup:"]'); if (!a || hasPopup(a.getAttribute('href'))) return;
+    e.preventDefault();
+    const q = [document.getElementById('kviz'), document.getElementById('kviz-m')].find(x => x && x.offsetParent);
+    if (q) q.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+  });
+
   /* ---------- links drawn as shapes ---------- */
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-href]'); if (!a) return;
+    if (a.hasAttribute('data-popup') && openPopup()) return;
     let t = document.querySelector(a.dataset.href);
     const m = document.querySelector(a.dataset.href + '-m');
     if (m && (!t || !t.offsetParent)) t = m;
@@ -721,6 +739,52 @@
     });
   })();
 
+  /* ---------- 08 · phone: the same ornament sways, falls onto the divider line (146:758, y 220) and breaks ----------
+     Desktop pieces, shadow and shards, scaled by the size of the phone ornament (62 px against 126.4 px). */
+  (function mball() {
+    const whole = $('146:786'), line = $('146:758'); if (!whole || !line) return;
+    const sec = whole.closest('.sec'), canvas = whole.parentElement, K = 62 / 126.4, LINE = 220;
+    const ph = (cls, css, html) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = css; if (html) d.innerHTML = html; canvas.appendChild(d); return d; };
+    const bw = 182.9 * K, bh = 289.9 * K, bl = 2, bt = LINE - bh + 4;             // pieces stand on the line
+    const floor = new Image(); floor.src = 'assets/ball/rect104.png'; floor.alt = ''; floor.className = 'ball-floor';
+    floor.style.cssText = `left:${bl + (124.9 - 128.7) * K}px;top:${LINE - 67 * K * .62}px;width:${197.4 * K}px`;
+    canvas.appendChild(floor);
+    const broken = ph('ball-broken', `position:absolute;left:${bl}px;top:${bt}px;width:${bw}px;height:${bh}px`,
+      `<img src="assets/08-a-mozhe/imgImage408.webp" alt="" style="width:100%;height:100%;display:block;transform:scaleX(-1)">`);
+    const shards = ph('shards', `left:${bl + bw * .52}px;top:${LINE - 6}px`);
+    whole.classList.add('ball');
+    let dropped = false;
+    function breakNow() {
+      whole.style.opacity = 0;
+      broken.classList.add('on'); floor.classList.add('on');
+      if (reduce) return;
+      sec.querySelector('.frame--m.is-on, .frame--m').animate([{ translate: '0 0' }, { translate: '0 3px' }, { translate: '0 -1px' }, { translate: '0 0' }], { duration: 350 });
+      const cols = ['#C8213F', '#F3D9C4', '#E8B04B', '#EC187E', '#9E1630'];
+      for (let i = 0; i < 12; i++) {
+        const b = document.createElement('i'); b.style.background = cols[i % cols.length]; b.style.width = '6px'; b.style.height = '4px'; shards.appendChild(b);
+        const ang = Math.PI * (1.05 + Math.random() * .9), d = 25 + Math.random() * 70;
+        b.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${Math.cos(ang) * d}px,${Math.sin(ang) * d * .55 + 12}px) rotate(${Math.random() * 540}deg)`, opacity: 0 }],
+          { duration: 650, easing: 'cubic-bezier(.2,.8,.3,1)', fill: 'forwards' });
+      }
+    }
+    function drop() {
+      if (dropped) return; dropped = true;
+      if (reduce) return breakNow();
+      const sway = whole.animate([{ rotate: '0deg' }, { rotate: '7deg', offset: .18 }, { rotate: '-9deg', offset: .38 }, { rotate: '11deg', offset: .58 }, { rotate: '-6deg', offset: .78 }, { rotate: '3deg' }],
+        { duration: 1700, easing: 'ease-in-out', fill: 'forwards' });
+      sway.onfinish = () => {
+        // from the hook (y 60) until its bottom (y 149) touches the line
+        whole.animate([{ rotate: '3deg', translate: '0 0' }, { rotate: '18deg', translate: `8px ${LINE - 149 - 4}px` }], { duration: 380, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+        setTimeout(breakNow, 360);
+      };
+    }
+    onFrame.push(force => {
+      if (!force || dropped || !sec.offsetParent) return;
+      const r = sec.getBoundingClientRect();
+      if ((r.top <= 60 && r.bottom > innerHeight * .4) || r.top < innerHeight * .25) drop();
+    });
+  })();
+
   /* ---------- 08 · shorts slider: 7 videos, 3 visible, next one every 10 s ---------- */
   (function shorts() {
     const box = document.querySelector('.shorts'); if (!box) return;
@@ -810,11 +874,11 @@
       return nu;
     }
 
-    // CTA buttons go to the phone quiz (the link handler picks the visible twin of #kviz)
-    [['146:208', 'Залишити заявку'], ['146:352'], ['146:415'], ['146:469'], ['146:523'], ['146:577'], ['146:913', 'Забронювати дату']].forEach(([id, label]) => {
-      const t = $(id); if (!t) return;
-      const b = t.parentElement;
-      b.dataset.href = '#kviz'; b.setAttribute('role', 'link'); b.tabIndex = 0;
+    // phone buttons (the drawn rectangles themselves: their Figma groups are display:contents, so a parent would be the whole frame):
+    // «Розрахувати вартість» goes to the phone quiz, the others open the Tilda pop-up
+    [['146:210', 'Залишити заявку', 1], ['146:353'], ['146:416'], ['146:470'], ['146:524'], ['146:578'], ['146:927', 'Забронювати дату', 1]].forEach(([id, label, popup]) => {
+      const b = $(id); if (!b) return;
+      b.dataset.href = '#kviz'; if (popup) b.setAttribute('data-popup', ''); b.setAttribute('role', 'link'); b.tabIndex = 0;
       b.setAttribute('aria-label', label || 'Розрахувати вартість'); b.classList.add('mbtn');
     });
 

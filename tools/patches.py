@@ -103,8 +103,9 @@ def drop_snowflakes(html):
     return re.sub(r'<div class="[^"]*" data-node-id="[^"]*"><img [^>]*src="assets/[^"]*/imgGroup\d+\.svg"[^>]*/></div>', '', html)
 
 
-def link(html, nid, href, label):
-    return tag(html, nid, f'data-href="{href}" role="link" tabindex="0" aria-label="{label}"')
+def link(html, nid, href, label, popup=False):
+    extra = ' data-popup' if popup else ''   # opens the Tilda pop-up; without one (bare Vercel site) goes to href
+    return tag(html, nid, f'data-href="{href}"{extra} role="link" tabindex="0" aria-label="{label}"')
 
 
 QP_FIGMA_CSS = """
@@ -195,8 +196,8 @@ def patch(slug, html):
     # page background shows through, so the falling snow can sit behind every object
     html = html.replace('bg-[#fbfaf7] ', '', 1) if html.startswith('<div class="bg-[#fbfaf7] ') else html
     if slug == '01-hero':
-        html = link(html, '36:1328', '#kviz', 'Залишити заявку')
-        html = tag(html, '36:1329', 'data-href="#kviz"')
+        html = link(html, '36:1328', '#kviz', 'Залишити заявку', popup=True)
+        html = tag(html, '36:1329', 'data-href="#kviz" data-popup')
     elif slug == '05-syuzhety':
         # photo keeps the Figma card proportion (426 × 200) at every width instead of a fixed 200 px height
         old = '.qp__photo{position:relative;height:200px;'
@@ -227,6 +228,8 @@ def patch(slug, html):
         html = html.replace(old, "function PAGE(){ return window.matchMedia('(max-width:899px)').matches ? 3 : 8; }")
         html = html.replace("window.matchMedia('(max-width:600px)')", "window.matchMedia('(max-width:899px)')")
         html = html.replace('</style>', QP_FIGMA_CSS + '</style>', 1)
+        # «Обрати» and «Підібрати сценарій» open the Tilda pop-up (the plot goes into its form); only «Розрахувати вартість» leads to the quiz
+        html = html.replace('"#kviz"', '"#popup:callback"')
         # chips and photos exactly as on the Figma cards
         old = 'function meta(p){ return ['
         assert old in html
@@ -263,8 +266,8 @@ def patch(slug, html):
             html = remove(html, nid)
         html = html[:html.rindex('</div>')] + '<div class="quiz" id="quiz"></div></div>'
     elif slug == '08-a-mozhe':
-        html = link(html, '106:1075', '#kviz', 'Забронювати дату')
-        html = tag(html, '106:1076', 'data-href="#kviz"')
+        html = link(html, '106:1075', '#kviz', 'Забронювати дату', popup=True)
+        html = tag(html, '106:1076', 'data-href="#kviz" data-popup')
         # three grey placeholders → one horizontal track with all shorts
         for nid in ('106:1083', '106:1084'):
             html = re.sub(r'<div [^>]*data-node-id="' + nid + r'"[^>]*></div>', '', html)
