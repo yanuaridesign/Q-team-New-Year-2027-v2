@@ -440,7 +440,7 @@
             <label><span class="sr">Ваше ім’я</span><input name="name" autocomplete="name" placeholder="Ваше ім’я" required></label>
             <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required></label>
             <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії"></label>
-            <button class="q-send" type="submit">Отримати програми</button>
+            <button class="q-send" type="submit">Отримати розрахунок</button>
             <p class="q-err" role="alert" hidden></p>
           </form>`;
         const f = s.querySelector('form');
@@ -455,7 +455,7 @@
           if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
           clearInterval(tid);
           title.textContent = 'Дякуємо! Заявку отримали';
-          s.innerHTML = `<p class="q-done">Надішлемо 4 програми під вашу команду на ${data.phone}</p>`;
+          s.innerHTML = `<p class="q-done">Надішлемо розрахунок для вашої команди на ${data.phone}</p>`;
         });
       }
       if (step > 0) {
@@ -879,7 +879,7 @@
               <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required></label>
               <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії"></label>
               <p class="mq-err" role="alert" hidden></p>
-              <button class="mq-send" type="submit">Отримати програми</button>
+              <button class="mq-send" type="submit">Отримати розрахунок</button>
             </form>`;
           const f = opts.querySelector('form');
           f.addEventListener('submit', async e => {
@@ -893,7 +893,7 @@
             if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) }); } catch (_) { } }
             clearInterval(tid);
             title.textContent = 'Дякуємо! Заявку отримали';
-            opts.innerHTML = `<p class="mq-done">Надішлемо 4 програми під вашу команду на ${data.phone}</p>`;
+            opts.innerHTML = `<p class="mq-done">Надішлемо розрахунок для вашої команди на ${data.phone}</p>`;
           });
         }
         if (step === 0) title.textContent = QUIZ_Q[0].t;
