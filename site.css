@@ -173,7 +173,15 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .ball-broken, .ball-floor { opacity: 0; }
 .ball-broken { z-index: 2; }
 .ball-broken.on { opacity: 1; animation: land .55s var(--pop); }
-.ball-floor { position: absolute; z-index: 1; }
+.ball-floor { position: absolute; z-index: 1; pointer-events: none;
+  /* contact shadow: dark and tight right under each half, a wide faint halo around them */
+  background:
+    radial-gradient(13% 6% at 23% 66%, rgba(52, 12, 24, .62), rgba(52, 12, 24, 0) 100%),
+    radial-gradient(22% 6.5% at 70% 72%, rgba(52, 12, 24, .62), rgba(52, 12, 24, 0) 100%),
+    radial-gradient(22% 14% at 24% 68%, rgba(74, 18, 34, .2), rgba(74, 18, 34, 0) 100%),
+    radial-gradient(34% 16% at 68% 74%, rgba(74, 18, 34, .22), rgba(74, 18, 34, 0) 100%),
+    radial-gradient(58% 28% at 50% 72%, rgba(40, 24, 24, .09), rgba(40, 24, 24, 0) 100%);
+  filter: blur(1.5px); }
 .ball-floor { visibility: hidden; transform: scaleX(.35); }
 .ball-floor.on { visibility: visible; opacity: 1; transform: none; transition: opacity .45s var(--ease) .4s, transform .6s var(--ease) .4s; }
 @keyframes land { 0% { transform: translateY(-14px) scaleY(.9); } 60% { transform: translateY(2px) scaleY(1.03); } 100% { transform: none; } }

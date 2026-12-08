@@ -771,8 +771,9 @@ function runSite(QB){
   (function ball() {
     const sec = document.getElementById('vidguky'); if (!sec) return;
     const whole = $('106:785'), broken = $('106:815'), canvas = whole.parentElement;
-    const floor = new Image(); floor.src = QB+'assets/ball/rect104.png'; floor.alt = ''; floor.className = 'ball-floor';
-    floor.style.cssText = 'left:124.9px;top:854.4px;width:197.4px';
+    // soft contact shadow drawn in CSS (was the grey rounded plate rect104.png)
+    const floor = document.createElement('div'); floor.className = 'ball-floor'; floor.setAttribute('aria-hidden', 'true');
+    floor.style.cssText = 'left:124.9px;top:854.4px;width:197.4px;height:67px';
     const shards = document.createElement('div'); shards.className = 'shards'; shards.style.cssText = 'left:222px;top:880px';
     canvas.append(floor, shards);
     whole.classList.add('ball'); broken.classList.add('ball-broken');
@@ -814,8 +815,8 @@ function runSite(QB){
     const sec = whole.closest('.sec'), canvas = whole.parentElement, K = 62 / 126.4, LINE = 220;
     const ph = (cls, css, html) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = css; if (html) d.innerHTML = html; canvas.appendChild(d); return d; };
     const bw = 182.9 * K, bh = 289.9 * K, bl = 2, bt = LINE - bh + 4;             // pieces stand on the line
-    const floor = new Image(); floor.src = QB+'assets/ball/rect104.png'; floor.alt = ''; floor.className = 'ball-floor';
-    floor.style.cssText = `left:${bl + (124.9 - 128.7) * K}px;top:${LINE - 67 * K * .62}px;width:${197.4 * K}px`;
+    const floor = document.createElement('div'); floor.className = 'ball-floor'; floor.setAttribute('aria-hidden', 'true');
+    floor.style.cssText = `left:${bl + (124.9 - 128.7) * K}px;top:${LINE - 67 * K * .62 - 20 * K}px;width:${197.4 * K}px;height:${67 * K}px`;
     canvas.appendChild(floor);
     const broken = ph('ball-broken', `position:absolute;left:${bl}px;top:${bt}px;width:${bw}px;height:${bh}px`,
       `<img src="${QB}assets/08-a-mozhe/imgImage408.webp" alt="" style="width:100%;height:100%;display:block;transform:scaleX(-1)">`);
