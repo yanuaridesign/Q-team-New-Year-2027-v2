@@ -288,7 +288,10 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
    Figma 137:1354: four pieces of the garland hang below the quiz frame; here they are not clipped and lie over
    the top of the next block. The small desktop stub (.qp__garland--m) would draw a second line, so it is gone. */
 #kviz-m .frame--m, #kviz-m .frame--m > div { overflow: visible; }
-#kviz-m { position: relative; z-index: 3; overflow: visible; }   /* iOS Safari cuts both axes under overflow-x: clip, so the sides are clipped by .page */
+#kviz-m { position: relative; z-index: 3; overflow: visible; }
+/* tablet: the same garland (Figma 174:1100) hangs over «Популярні сюжети» instead of being cut at the quiz edge */
+#kviz-t .frame--t, #kviz-t .frame--t > div { overflow: visible; }
+#kviz-t { position: relative; z-index: 3; overflow: visible; }   /* iOS Safari cuts both axes under overflow-x: clip, so the sides are clipped by .page */
 .qp__garland--m { display: none !important; }
 
 /* round arrows, pills and thumbnails sit flush with the edge of a clipping row: when iOS zooms the page, rounding

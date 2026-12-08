@@ -203,7 +203,7 @@
 .qp__cta{font:700 30px/1 Montserrat,Arial,sans-serif;text-transform:uppercase;padding:0 33.5px;height:73px;display:inline-flex;align-items:center;margin-left:auto}
 @media (max-width:1280px){.qp__title{font-size:clamp(36px,4.6vw,75px)}}
 /* ---- Figma 130:56 · phone: the 390 px frame, zoomed to the screen like the other mobile blocks ---- */
-@media (max-width:899px){
+@media (max-width:599px){
   .qp{padding:79px 0 75px}
   .qp__garland{display:none}
   .qp__garland--m{display:block;left:0;top:-79px;width:100%;z-index:1}
@@ -234,6 +234,32 @@
   .qp__more{width:auto;height:45px;font-size:15px;padding:0 32px}
   .qp__cta{width:350px;margin:0;justify-content:center;height:auto;font-size:24.648px;line-height:normal;padding:14.789px 0;border-radius:2.465px;box-shadow:4.93px 4.93px 0 var(--ink)}
   .qp__cta:hover{box-shadow:2px 2px 0 var(--ink)}
+}
+
+/* ---- tablet 600–1179 px: a 768 px frame zoomed to the screen like the other tablet blocks, cards in 3 columns ---- */
+@media (min-width:600px) and (max-width:1179px){
+  .qp{padding:calc(235px * var(--zt,1)) 0 calc(90px * var(--zt,1))}   /* room for the quiz garland hanging over the top */
+  .qp__garland{display:none}
+  .qp__in{width:768px;max-width:none;padding:0 30px;margin:0 auto;zoom:var(--zt,1)}
+  .qp__head{display:block;margin:0}
+  .qp__title{font-size:56px;letter-spacing:-1px;line-height:normal}
+  .qp__filters{display:flex;flex-wrap:nowrap;justify-content:flex-start;gap:12px;margin:28px 0 0}
+  .qp__dd{flex:1 1 0}
+  .qp__trigger{width:100%;justify-content:space-between;height:48px;padding:0 16px 0 20px;font-size:16px}
+  .qp__grid{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:auto;gap:28px 18px;margin-top:32px}
+  .qp__card{gap:10px;border-radius:6px}
+  .qp__badge{left:8px;top:8px;font-size:11px;padding:4px 9px}
+  .qp__body{gap:10px;padding:2px 12px 14px}
+  .qp__name{font-size:18px;line-height:1.15}
+  .qp__meta{gap:5px}
+  .qp__meta span{font-size:10.5px;padding:5px 8px;line-height:normal}
+  .qp__desc{font-size:12.5px;line-height:1.3}
+  .qp__actions{gap:8px;padding-top:2px}
+  .qp__link{font-size:12.5px}
+  .qp__pick{font-size:12.5px;line-height:normal;padding:8px 13px;border-radius:2.5px}
+  .qp__foot{flex-direction:row;align-items:center;justify-content:space-between;gap:20px;margin-top:40px}
+  .qp__more{height:58px;font-size:17px;padding:0 28px}
+  .qp__cta{margin:0;height:58px;font-size:24px;padding:0 26px;box-shadow:5px 5px 0 var(--ink)}
 }
 </style>
 
@@ -334,8 +360,8 @@
     time:[['0-2','до 2 годин'],['2-3','2–3 години'],['3-99','понад 3 години']]
   };
   // Спершу 8 сюжетів, далі «Показати ще» по 8
-  function PAGE(){ return window.matchMedia('(max-width:899px)').matches ? 3 : 8; }
-  try{ var MQ=window.matchMedia('(max-width:899px)'); if(MQ.addEventListener) MQ.addEventListener('change',function(){render();}); else MQ.addListener(function(){render();}); }catch(_){}
+  function PAGE(){ return window.matchMedia('(max-width:599px)').matches ? 3 : window.matchMedia('(max-width:1179px)').matches ? 6 : 8; }
+  try{ var MQ=window.matchMedia('(max-width:599px)'); var MQ2=window.matchMedia('(max-width:1179px)'); if(MQ2.addEventListener) MQ2.addEventListener('change',function(){render();}); if(MQ.addEventListener) MQ.addEventListener('change',function(){render();}); else MQ.addListener(function(){render();}); }catch(_){}
 
   PLOTS.forEach(function(p){ if (QP_PHOTO[p.name]) p.img = QP_PHOTO[p.name]; });
   var root = document.getElementById('popular-plots');
