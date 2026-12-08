@@ -1232,7 +1232,18 @@
     const sticker = $('174:1394'), curl = $('174:1416'), row = $('219:1144');
     const thumbs = [...row.children], tpl = tags.firstElementChild.cloneNode(true);
     const dots = [...$('174:1403').children];
-    const t0 = { desc: desc.offsetTop, tags: tags.offsetHeight, sticker: sticker.offsetTop, curl: curl.offsetTop, row: row.offsetTop, frame: root.offsetHeight };
+    const t0 = { sticker: sticker.offsetTop, curl: curl.offsetTop, curlL: curl.offsetLeft };
+    // per-host layout from the Figma states 174:1383, 237:2, 237:51, 237:98, 237:147, 237:194 (positions in the 768 frame)
+    // name, tags, desc top · desc font size · sticker and arrow top (Figma node y) · arrow x and rotation · thumbnails top
+    const FIG = { sticker: 423.15, curl: 444.02, curlX: 663.19, curlR: 14.05 };
+    const LT = [
+      { name: 152.93, tags: 252.92, desc: 297.27, fs: 16, st: 423.15, cu: 444.02, row: 547.16 },
+      { name: 142.93, tags: 238, desc: 312.48, fs: 14, st: 427.37, cu: 455.13, cuX: 659.45, cuR: 6.23, row: 541.37 },
+      { name: 161.93, tags: 253.92, desc: 297.27, fs: 16, st: 395.15, cu: 416.02, row: 541.16 },
+      { name: 152.93, tags: 202.31, desc: 277.53, fs: 16, st: 413.15, cu: 434.02, row: 542.16 },
+      { name: 152.93, tags: 242.92, desc: 317.48, fs: 16, st: 425.37, cu: 446.24, row: 542 },
+      { name: 145.93, tags: 237.01, desc: 313.48, fs: 15, st: 418.37, cu: 439.24, row: 542.37 },
+    ];
     tags.style.flexWrap = 'wrap'; tags.style.width = '316px'; tags.style.rowGap = '5px';
     desc.style.height = 'auto';
     let cur = 0;
@@ -1251,13 +1262,14 @@
         t.querySelector('p').textContent = H[k].name.split(' ')[0];
         t.setAttribute('aria-label', 'Показати ведучого: ' + H[k].name);
       });
-      // longer texts push the sticker, its arrow and the thumbnails down
-      const dTags = tags.offsetHeight - t0.tags;
-      desc.style.top = (t0.desc + dTags) + 'px';
-      const grow = Math.max(0, desc.offsetTop + desc.offsetHeight - (t0.desc + 103));
-      sticker.style.top = (t0.sticker + grow) + 'px'; curl.style.top = (t0.curl + grow) + 'px'; row.style.top = (t0.row + grow) + 'px';
-      const hgt = Math.max(t0.frame, t0.row + grow + 171 + 60);
-      frame.style.height = root.style.height = hgt + 'px';
+      const L = LT[cur] || LT[0];
+      nameEl.style.top = L.name + 'px'; tags.style.top = L.tags + 'px';
+      desc.style.top = L.desc + 'px'; desc.style.fontSize = L.fs + 'px';
+      sticker.style.top = (t0.sticker + L.st - FIG.sticker) + 'px';
+      curl.style.top = (t0.curl + L.cu - FIG.curl) + 'px';
+      curl.style.left = (t0.curlL + (L.cuX || FIG.curlX) - FIG.curlX) + 'px';
+      curl.style.transform = L.cuR ? 'rotate(' + (FIG.curlR - L.cuR) + 'deg)' : '';
+      row.style.top = L.row + 'px';
       dots.forEach((d, i) => { d.classList.add('mdot'); d.style.width = (i === cur ? 29.763 : 9.921) + 'px'; d.style.background = i === cur ? '#e72788' : '#0b0908'; });
     }
     function show(k) {
