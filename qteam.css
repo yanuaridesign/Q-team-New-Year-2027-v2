@@ -3065,6 +3065,9 @@
   .left-\[283\.5px\] {
     left: 283.5px;
   }
+  .left-\[285\.71px\] {
+    left: 285.71px;
+  }
   .left-\[286\.04px\] {
     left: 286.04px;
   }
@@ -3079,9 +3082,6 @@
   }
   .left-\[297\.14px\] {
     left: 297.14px;
-  }
-  .left-\[297\.71px\] {
-    left: 297.71px;
   }
   .left-\[299\.47px\] {
     left: 299.47px;
@@ -11157,12 +11157,11 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .acc:not(.is-open) .acc__arrow { background: transparent !important; border: 1.5px solid #c7c3bd !important; }
 .acc.is-open .acc__arrow { background: #0b0908 !important; border: 1.5px solid #0b0908 !important; }
 .acc.is-open .acc__arrow::after { border-color: #fff; transform: translate(-50%, -30%) rotate(-135deg); }
-/* photo stamps: the open row's stamp drops in from above, the previous one slides away */
+/* photo stamps: the open row's stamp shows at once in its place, the previous one disappears (no drop-in) */
 .astamp { position: absolute; width: 271.1px; height: 342.2px; pointer-events: none; opacity: 0;
-  transform: translateY(-140px) rotate(calc(var(--rot) - 9deg)) scale(calc(var(--sc, 1) * 1.06));
-  transition: transform 1.2s var(--ease), opacity .7s var(--ease); }
-.astamp.is-in { opacity: 1; transform: rotate(var(--rot)) scale(var(--sc, 1)); }
-.astamp.is-gone { opacity: 0; transform: translateY(70px) rotate(calc(var(--rot) + 5deg)) scale(calc(var(--sc, 1) * .96)); transition: transform .9s var(--ease), opacity .6s var(--ease); }
+  transform: rotate(var(--rot)) scale(var(--sc, 1)); transition: none; }
+.astamp.is-in { opacity: 1; }
+.astamp.is-gone { opacity: 0; }
 .astamp__edge { position: absolute; inset: 0; background: var(--col);
   -webkit-mask: url(assets/03-yak-proyde/img4.svg) center / 100% 100% no-repeat; mask: url(assets/03-yak-proyde/img4.svg) center / 100% 100% no-repeat; }
 .astamp__ph { position: absolute; left: 21px; top: 24px; width: 229px; height: 295px; overflow: hidden; }
