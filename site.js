@@ -16,7 +16,7 @@
   const preDone = (function () {
     const el = document.getElementById('qpre'); if (!el) return Promise.resolve();
     const t0 = window.QPRE_T || Date.now();
-    const pics = [...document.querySelectorAll('#top img, #top-m img')].filter(i => i.closest('.sec').offsetParent && i.loading !== 'lazy');
+    const pics = [...document.querySelectorAll('#top img, #top-t img, #top-m img')].filter(i => i.closest('.sec').offsetParent && i.loading !== 'lazy');
     const ok = im => im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); });
     const ready = Promise.all(pics.map(ok)).then(() => document.fonts && document.fonts.ready)
       .then(() => wait(Math.max(0, 900 - (Date.now() - t0))));
@@ -44,13 +44,14 @@
   })();
 
   let ZM = 1;
-  const isMobile = () => root.clientWidth < 900;
+  const isMobile = () => root.clientWidth < 768;
   const forcedW = +new URLSearchParams(location.search).get('w');   // ?w=390: preview a phone width in a wide window
   if (forcedW) { root.style.width = forcedW + 'px'; root.style.overflowX = 'hidden'; }
   function fit() {
     const w = forcedW || root.clientWidth;
     Z = w / 1920; root.style.setProperty('--z', Z.toFixed(5));
     ZM = Math.min(w, 560) / 390; root.style.setProperty('--zm', ZM.toFixed(5));
+    root.style.setProperty('--zt', (w / 768).toFixed(5));   // tablet frames (768–1179 px)
   }
   fit();
   addEventListener('resize', fit);
@@ -118,7 +119,7 @@
   document.addEventListener('click', e => {
     const a = e.target.closest('a[href^="#popup:"]'); if (!a || hasPopup(a.getAttribute('href'))) return;
     e.preventDefault();
-    const q = [document.getElementById('kviz'), document.getElementById('kviz-m')].find(x => x && x.offsetParent);
+    const q = ['kviz', 'kviz-t', 'kviz-m'].map(id => document.getElementById(id)).find(x => x && x.offsetParent);
     if (q) q.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
 
@@ -126,9 +127,8 @@
   document.addEventListener('click', e => {
     const a = e.target.closest('[data-href]'); if (!a) return;
     if (a.hasAttribute('data-popup') && openPopup()) return;
-    let t = document.querySelector(a.dataset.href);
-    const m = document.querySelector(a.dataset.href + '-m');
-    if (m && (!t || !t.offsetParent)) t = m;
+    // the visible twin: desktop, tablet (-t) or phone (-m)
+    const t = ['', '-t', '-m'].map(k => document.querySelector(a.dataset.href + k)).find(x => x && x.offsetParent);
     if (t) t.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
   });
   document.addEventListener('keydown', e => {
@@ -775,11 +775,12 @@
 
   /* ---------- 08 · phone: the same ornament sways, falls onto the divider line (146:758, y 220) and breaks ----------
      Desktop pieces, shadow and shards, scaled by the size of the phone ornament (62 px against 126.4 px). */
-  (function mball() {
-    const whole = $('146:786'), line = $('146:758'); if (!whole || !line) return;
-    const sec = whole.closest('.sec'), canvas = whole.parentElement, K = 62 / 126.4, LINE = 220;
+  // o: the ornament, the line it falls on, its width, the line's y, the ornament's bottom y, the frame class (tablet: Figma 174:1447 over 174:1419)
+  function mball(o) {
+    const whole = $(o.ball), line = $(o.line); if (!whole || !line) return;
+    const sec = whole.closest('.sec'), canvas = whole.parentElement, K = o.w / 126.4, LINE = o.y;
     const ph = (cls, css, html) => { const d = document.createElement('div'); d.className = cls; d.style.cssText = css; if (html) d.innerHTML = html; canvas.appendChild(d); return d; };
-    const bw = 182.9 * K, bh = 289.9 * K, bl = 2, bt = LINE - bh + 4;             // pieces stand on the line
+    const bw = 182.9 * K, bh = 289.9 * K, bl = o.left, bt = LINE - bh + 4;             // pieces stand on the line
     const floor = document.createElement('div'); floor.className = 'ball-floor'; floor.setAttribute('aria-hidden', 'true');
     floor.style.cssText = `left:${bl + (124.9 - 128.7) * K}px;top:${LINE - 67 * K * .62 - 20 * K}px;width:${197.4 * K}px;height:${67 * K}px`;
     canvas.appendChild(floor);
@@ -792,7 +793,7 @@
       whole.style.opacity = 0;
       broken.classList.add('on'); floor.classList.add('on');
       if (reduce) return;
-      sec.querySelector('.frame--m.is-on, .frame--m').animate([{ translate: '0 0' }, { translate: '0 3px' }, { translate: '0 -1px' }, { translate: '0 0' }], { duration: 350 });
+      sec.querySelector(`${o.fr}.is-on, ${o.fr}`).animate([{ translate: '0 0' }, { translate: '0 3px' }, { translate: '0 -1px' }, { translate: '0 0' }], { duration: 350 });
       const cols = ['#C8213F', '#F3D9C4', '#E8B04B', '#EC187E', '#9E1630'];
       for (let i = 0; i < 12; i++) {
         const b = document.createElement('i'); b.style.background = cols[i % cols.length]; b.style.width = '6px'; b.style.height = '4px'; shards.appendChild(b);
@@ -808,7 +809,7 @@
         { duration: 1700, easing: 'ease-in-out', fill: 'forwards' });
       sway.onfinish = () => {
         // from the hook (y 60) until its bottom (y 149) touches the line
-        whole.animate([{ rotate: '3deg', translate: '0 0' }, { rotate: '18deg', translate: `8px ${LINE - 149 - 4}px` }], { duration: 380, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
+        whole.animate([{ rotate: '3deg', translate: '0 0' }, { rotate: '18deg', translate: `8px ${LINE - o.bottom - 4}px` }], { duration: 380, easing: 'cubic-bezier(.55,0,1,.45)', fill: 'forwards' });
         setTimeout(breakNow, 360);
       };
     }
@@ -817,7 +818,9 @@
       const r = sec.getBoundingClientRect();
       if ((r.top <= 60 && r.bottom > innerHeight * .4) || r.top < innerHeight * .25) drop();
     });
-  })();
+  }
+  mball({ ball: '146:786', line: '146:758', w: 62, y: 220, bottom: 149, left: 2, fr: '.frame--m' });
+  mball({ ball: '174:1447', line: '174:1419', w: 76, y: 278.4, bottom: 226, left: 31, fr: '.frame--t' });
 
   /* ---------- 08 · shorts slider: 7 videos, 3 visible, next one every 10 s ---------- */
   (function shorts() {
@@ -875,8 +878,11 @@
     put(n, false); addEventListener('resize', () => put(pos, false)); restart();
   })();
   /* ---------- phone frames (Figma 132:4): the same behaviour on the 390 px layouts ---------- */
-  (function phone() {
-    if (!document.querySelector('.sec--m')) return;
+  /* M maps each phone node id to its twin in the tablet frames (Figma 174:2); null = the phone itself */
+  function phoneUI(M) {
+    const FR = M ? '.frame--t' : '.frame--m', O = (M && M._) || {};
+    const $ = id => { const nid = M ? M[id] : id; return nid ? document.querySelector(`[data-node-id="${nid}"]`) : null; };
+    if (!document.querySelector(M ? '.sec--t' : '.sec--m')) return;
     const num = (el, key) => { const m = (el.getAttribute('class') || '').match(new RegExp(key + '-\\[([\\d.]+)px\\]')); return m ? +m[1] : 0; };
     // Figma dots: the current one is a long pink pill, the rest small dark circles
     function dotsCtl(box, count) {
@@ -944,7 +950,7 @@
     /* 01 · polaroids on the phone tree: a tap brings one closer, as the mouse does on desktop */
     (function mtree() {
       const tree = $('146:15'); if (!tree) return;
-      const frame = tree.closest('.frame--m'); let on = null;
+      const frame = tree.closest(FR); let on = null;
       const close = () => { if (on) { on.classList.remove('is-big'); on = null; } };
       [...tree.children].forEach(p => {
         p.classList.add('mtree-ph');
@@ -980,8 +986,8 @@
 
     /* 03 · programme: tap a row to open it (each open state is its own Figma frame) */
     (function accordion() {
-      const sec = document.getElementById('programa-m'); if (!sec) return;
-      const frames = [...sec.querySelectorAll('.frame--m')];
+      const sec = document.getElementById(M ? 'programa-t' : 'programa-m'); if (!sec) return;
+      const frames = [...sec.querySelectorAll(FR)];
       const key = el => el.dataset.name.replace(/^Рядок · /, '').replace(/ · відкрито$/, '');
       const openKey = f => key(f.querySelector('[data-name^="Рядок · "][data-name$="· відкрито"]'));
       const byKey = new Map(frames.map(f => [openKey(f), f]));
@@ -1103,9 +1109,9 @@
           opts.appendChild(back);
         }
         // the form is taller than the answers: the frame grows with the card instead of cutting it off
-        const fr = card.closest('.frame--m'), need = Math.max(653, card.offsetTop + card.offsetHeight + 40);
+        const fr = card.closest(FR), need = Math.max(O.quizH || 653, card.offsetTop + card.offsetHeight + 40);
         fr.style.height = fr.firstElementChild.style.height = need + 'px';
-        const band = $('146:586'); if (band) band.style.height = (295.187 + need - 653) + 'px';
+        const band = $('146:586'); if (band) band.style.height = ((O.bandH || 295.187) + need - (O.quizH || 653)) + 'px';
         if (!reduce) [...(step ? opts : first).children].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(14px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: i * 60, easing: EASE, fill: 'backwards' }));
       }
       preset(answers, n => { step = n; });
@@ -1116,7 +1122,7 @@
     (function hosts() {
       const big = $('146:723'); if (!big || !HOSTS_ALL.length) return;
       const H = HOSTS_ALL, n = H.length;
-      const frame = big.closest('.frame--m'), root = frame.firstElementChild;
+      const frame = big.closest(FR), root = frame.firstElementChild;
       const nameEl = $('146:725'), tags = $('146:726'), descBox = $('146:731'), desc = $('146:732');
       const label = $('146:734'), quote = $('146:735'), sticker = $('146:733'), curl = $('146:755'), text = $('146:724');
       const nextBox = $('146:737'), prevBox = $('146:739');
@@ -1188,12 +1194,12 @@
       const box = $('146:776'), src = document.querySelector('.shorts__track'); if (!box || !src) return;
       const vids = [...src.children].slice(0, 7);
       const n = vids.length;
-      box.innerHTML = '<div class="mshorts"></div>';
+      box.innerHTML = `<div class="mshorts${M ? ' mshorts--t' : ''}"></div>`;
       const track = box.firstElementChild;
       track.append(...vids.map(v => { const k = v.cloneNode(true); k.tabIndex = 0; k.querySelector('img').loading = 'lazy'; return k; }));
       const cards = [...track.children], dots = dotsCtl($('146:790'), n);
       let pos = 0;
-      function put(i) { pos = (i + n) % n; track.style.transform = `translateX(${-pos * 295.93}px)`; dots(pos); }
+      function put(i) { pos = (i + n) % n; track.style.transform = `translateX(${-pos * (O.step || 295.93)}px)`; dots(pos); }
       function stop() { cards.forEach(c => { if (c.querySelector('iframe')) c.innerHTML = c.dataset.poster; }); }
       const go = d => { stop(); put(pos + d); };
       function play(card) {
@@ -1206,5 +1212,70 @@
       arrows($('146:789'), $('146:801'), 'відео', go);
       swipe(box, go); put(0);
     })();
+  }
+  phoneUI(null);
+  // tablet frames (Figma 174:2) are rearranged copies of the phone ones: the same behaviour on their own nodes
+  phoneUI({
+    '146:210': '174:1006', '146:353': '174:1149', '146:416': '229:51', '146:470': '229:132', '146:524': '229:204', '146:578': '229:276',
+    '146:927': '174:1588',
+    '146:289': '174:1085', '146:292': '174:1088', '146:291': '174:1087', '146:303': '174:1099', '146:15': '174:811',
+    '146:586': '174:1157', '146:587': '174:1158', '146:589': '174:1160', '146:591': '174:1162', '146:592': '174:1163', '146:593': '174:1164', '146:594': '174:1165',
+    '146:776': '174:1437', '146:789': '174:1450', '146:790': '174:1451', '146:801': '174:1462',
+    _: { quizH: 1073, bandH: 539.66, step: 429.1 },
+  });
+
+  /* ---------- 07 · tablet hosts (Figma 174:1383): big photo, text on the right, the next four hosts as thumbnails ---------- */
+  (function tabletHosts() {
+    const big = $('174:1384'); if (!big || !HOSTS_ALL.length) return;
+    const H = HOSTS_ALL, n = H.length, frame = big.closest('.frame--t'), root = frame.firstElementChild;
+    const nameEl = $('174:1386'), tags = $('174:1387'), desc = $('174:1393'), label = $('174:1395'), quote = $('174:1396');
+    const sticker = $('174:1394'), curl = $('174:1416'), row = $('219:1144');
+    const thumbs = [...row.children], tpl = tags.firstElementChild.cloneNode(true);
+    const dots = [...$('174:1403').children];
+    const t0 = { desc: desc.offsetTop, tags: tags.offsetHeight, sticker: sticker.offsetTop, curl: curl.offsetTop, row: row.offsetTop, frame: root.offsetHeight };
+    tags.style.flexWrap = 'wrap'; tags.style.width = '316px'; tags.style.rowGap = '5px';
+    desc.style.height = 'auto';
+    let cur = 0;
+    const photo = el => el.querySelector('img');
+    function fill() {
+      const h = H[cur];
+      nameEl.textContent = h.name;
+      tags.replaceChildren(...h.tags.map(t => { const k = tpl.cloneNode(true); k.firstElementChild.textContent = t; return k; }));
+      desc.textContent = h.desc; label.textContent = h.label;
+      const cut = h.quote.indexOf('»') + 1;
+      quote.children[0].textContent = h.quote.slice(0, cut); quote.children[1].textContent = h.quote.slice(cut);
+      photo(big).src = h.photo;
+      thumbs.forEach((t, i) => {
+        const k = (cur + 1 + i) % n; t.dataset.k = k;
+        const im = photo(t); im.loading = 'eager'; im.src = H[k].photo;
+        t.querySelector('p').textContent = H[k].name.split(' ')[0];
+        t.setAttribute('aria-label', 'Показати ведучого: ' + H[k].name);
+      });
+      // longer texts push the sticker, its arrow and the thumbnails down
+      const dTags = tags.offsetHeight - t0.tags;
+      desc.style.top = (t0.desc + dTags) + 'px';
+      const grow = Math.max(0, desc.offsetTop + desc.offsetHeight - (t0.desc + 103));
+      sticker.style.top = (t0.sticker + grow) + 'px'; curl.style.top = (t0.curl + grow) + 'px'; row.style.top = (t0.row + grow) + 'px';
+      const hgt = Math.max(t0.frame, t0.row + grow + 171 + 60);
+      frame.style.height = root.style.height = hgt + 'px';
+      dots.forEach((d, i) => { d.classList.add('mdot'); d.style.width = (i === cur ? 29.763 : 9.921) + 'px'; d.style.background = i === cur ? '#e72788' : '#0b0908'; });
+    }
+    function show(k) {
+      cur = (k + n) % n; fill(); restart();
+      if (reduce) return;
+      [big, nameEl, tags, desc, sticker].forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 500, delay: i * 40, easing: EASE, fill: 'backwards' }));
+      thumbs.forEach((t, i) => t.animate([{ opacity: 0, transform: 'translateX(24px)' }, { opacity: 1, transform: 'none' }], { duration: 600, delay: 120 + i * 60, easing: EASE, fill: 'backwards' }));
+    }
+    thumbs.forEach(t => { t.classList.add('tthumb'); button(t, 'Показати ведучого', () => show(+t.dataset.k)); });
+    const prev = $('174:1402'), next = $('174:1410');
+    prev.classList.add('chev', 'chev--l', 'chev--dark'); next.classList.add('chev', 'chev--r', 'chev--dark');
+    button(prev, 'Попередній ведучий', () => show(cur - 1)); button(next, 'Наступний ведучий', () => show(cur + 1));
+    let x0 = null;
+    big.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; }, { passive: true });
+    big.addEventListener('touchend', e => { if (x0 === null) return; const dx = e.changedTouches[0].clientX - x0; x0 = null; if (Math.abs(dx) > 40) show(cur + (dx < 0 ? 1 : -1)); });
+    let seen = false, timer = null;
+    new IntersectionObserver(([e]) => { seen = e.isIntersecting; }, { threshold: .35 }).observe(frame);
+    function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !document.hidden && frame.offsetParent) show(cur + 1); }, 10000); }
+    fill(); restart();
   })();
 })();

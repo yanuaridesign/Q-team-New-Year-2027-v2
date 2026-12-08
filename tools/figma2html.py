@@ -12,6 +12,11 @@ data = json.load(open(src, encoding='utf-8'))
 code = data[0]['text'] if isinstance(data, list) else data
 
 # 1. assets ---------------------------------------------------------------
+# newer exports declare one assetPathPrefix and build every URL from it
+_pref = re.search(r'const assetPathPrefix = "([^"]+)";\n?', code)
+if _pref:
+    code = code.replace(_pref.group(0), '')
+    code = re.sub(r'const (\w+) = `\$\{assetPathPrefix\}/([^`]+)`;', lambda m: f'const {m.group(1)} = "{_pref.group(1)}/{m.group(2)}";', code)
 assets = dict(re.findall(r'const (\w+) = "(https://www\.figma\.com/api/mcp/asset/[^"]+)";', code))
 adir = ROOT / 'assets' / slug
 adir.mkdir(parents=True, exist_ok=True)
@@ -129,7 +134,7 @@ jsx = re.sub(r'<(div|p|span|a|button|section)(\s[^<>]*?)?\s*/>', lambda m: f'<{m
 # fonts: Figma "Family:Style" → real family; weight comes from font-* classes already present
 jsx = re.sub(r"font-\['(Montserrat|Caveat)[^']*'\]", lambda m: f"font-['{m.group(1)}']", jsx)
 # root element: fixed 1920 canvas
-jsx = jsx.replace('relative size-full', 'relative w-[%dpx] h-full' % (390 if slug.startswith('m') else 1920), 1)
+jsx = jsx.replace('relative size-full', 'relative w-[%dpx] h-full' % (390 if slug.startswith('m') else 768 if slug.startswith('t') else 1920), 1)
 
 out = ROOT / 'sections' / f'{slug}.html'
 out.parent.mkdir(exist_ok=True)

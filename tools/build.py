@@ -12,16 +12,17 @@ ROOT = Path(__file__).resolve().parent.parent
 
 # slug, height of the Figma frame (px), anchor id; mobile twin: slug(s), heights, anchor
 SECTIONS = [
-    ('01-hero', 1030, 'top', [('m01-hero', 1879)]),
-    ('02-vam-do-nas', 2030, 'pro-nas', []),            # on mobile it is part of m01-hero
-    ('03-yak-proyde', 1088, 'programa', [('m03a', 866), ('m03b', 910), ('m03c', 866), ('m03d', 903), ('m03e', 866)]),
-    ('04-kviz', 924, 'kviz', [('m04-kviz', 653)]),
-    ('05-syuzhety', 0, 'syuzhety', None),               # live block, own height, shared by both layouts
-    ('09-video', 1064, 'video', [('m09-video', 468)]),  # hand-built slider (Figma 199:3 / 207:2)
-    ('06-bezpeka', 1041, 'bezpeka', [('m06-bezpeka', 1570)]),
-    ('07-veduchi', 1158, 'veduchi', [('m07-veduchi', 967)]),
-    ('08-a-mozhe', 1894, 'vidguky', [('m08-a-mozhe', 2182)]),
-    ('10-keysy', 0, 'keysy', [('m10-keysy', 0)]),        # tools/gen_keysy.py; 0 = height follows the content
+    ('01-hero', 1030, 'top', [('m01-hero', 1879)], [('t01-hero', 2778)]),
+    ('02-vam-do-nas', 2030, 'pro-nas', [], []),            # on phone and tablet it is part of the first frame
+    ('03-yak-proyde', 1088, 'programa', [('m03a', 866), ('m03b', 910), ('m03c', 866), ('m03d', 903), ('m03e', 866)],
+     [('t03a', 1148), ('t03b', 1223.8), ('t03c', 1155.7), ('t03d', 1205.2), ('t03e', 1129.2)]),
+    ('04-kviz', 924, 'kviz', [('m04-kviz', 653)], [('t04-kviz', 1073)]),
+    ('05-syuzhety', 0, 'syuzhety', None, None),         # live block, own height, shared by all layouts
+    ('09-video', 1064, 'video', [('m09-video', 468)], [('t09-video', 702)]),  # hand-built slider (Figma 199:3 / 207:2 / 222:113)
+    ('06-bezpeka', 1041, 'bezpeka', [('m06-bezpeka', 1570)], [('t06-bezpeka', 1406)]),
+    ('07-veduchi', 1158, 'veduchi', [('m07-veduchi', 967)], [('t07-veduchi', 845)]),
+    ('08-a-mozhe', 1894, 'vidguky', [('m08-a-mozhe', 2182)], [('t08-a-mozhe', 3287)]),
+    ('10-keysy', 0, 'keysy', [('m10-keysy', 0)], [('t10-keysy', 0)]),        # tools/gen_keysy.py; 0 = height follows the content
 ]
 H = lambda h: f' style="height:{h}px"' if h else ''
 
@@ -30,7 +31,7 @@ def body(slug):
 
 NL = '\n'
 parts = []
-for slug, h, anchor, mob in SECTIONS:
+for slug, h, anchor, mob, tab in SECTIONS:
     if mob is None:  # responsive block with its own layout, not a zoomed canvas
         parts.append(f'<div class="sec sec--live" id="{anchor}" data-slug="{slug}">{NL}{body(slug)}{NL}</div>')
         continue
@@ -40,6 +41,11 @@ for slug, h, anchor, mob in SECTIONS:
         frames = ''.join(f'<div class="frame frame--m{" is-on" if i == on else ""}" data-slug="{ms}"{H(mh)}>{NL}{body(ms)}{NL}</div>'
                          for i, (ms, mh) in enumerate(mob))
         parts.append(f'<section class="sec sec--m" id="{anchor}-m" data-slug="{mob[0][0]}">{frames}</section>')
+    for kind, twin in (('t', tab),) if tab else ():   # tablet 768 (Figma 174:2), zoomed to the window width
+        on = 1 if len(twin) > 1 else 0
+        frames = ''.join(f'<div class="frame frame--t{" is-on" if i == on else ""}" data-slug="{ts}"{H(th)}>{NL}{body(ts)}{NL}</div>'
+                         for i, (ts, th) in enumerate(twin))
+        parts.append(f'<section class="sec sec--t" id="{anchor}-t" data-slug="{twin[0][0]}">{frames}</section>')
 
 # glitter stars traced into huge SVGs ship as the WebPs tools/rasterize_svgs.py draws from them
 import re

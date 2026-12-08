@@ -260,6 +260,8 @@ def patch(slug, html):
         html = link(html, '133:115', '#kviz', 'Розрахувати вартість')
         # Montserrat from Google has no → glyph; Figma draws it small and thin, the fallback font draws it big
         html = re.sub(r'>\s*→\s*</p>', '><span class="tl-arrow">→</span></p>', html)
+    elif slug.startswith('t03'):
+        html = re.sub(r'>\s*→\s*</p>', '><span class="tl-arrow tl-arrow--t">→</span></p>', html)
     elif slug == '04-kviz':
         # the static answers of question 1 are drawn again by motion.js for all 3 questions + form
         for nid in ('106:540', '106:542', '106:544', '106:546', '106:548', '106:554', '106:560', '106:566'):

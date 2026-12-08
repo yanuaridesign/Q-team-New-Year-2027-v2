@@ -10,13 +10,21 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 /* each Figma frame is a 1920 px canvas zoomed to the window width */
 .frame { width: 1920px; position: relative; zoom: var(--z); }
 .frame img { user-select: none; -webkit-user-drag: none; }
-/* mobile: the 390 px Figma frames, zoomed to the phone width (a tablet gets a centred 560 px column) */
+/* phone: the 390 px Figma frames, zoomed to the phone width */
 .sec--m { display: none; }
 .frame--m { width: 390px; zoom: var(--zm, 1); display: none; margin: 0 auto; }
 .frame--m.is-on { display: block; }
-@media (max-width: 899px) {
+/* tablet: the 768 px Figma frames (174:2), zoomed to the window width */
+.sec--t { display: none; }
+.frame--t { width: 768px; zoom: var(--zt, 1); display: none; }
+.frame--t.is-on { display: block; }
+@media (max-width: 767px) {
   .sec--d { display: none; }
   .sec--m { display: block; }
+}
+@media (min-width: 768px) and (max-width: 1179px) {
+  .sec--d { display: none; }
+  .sec--t { display: block; }
 }
 .sr { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .snow { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: -1; pointer-events: none; opacity: 0; }
@@ -299,3 +307,36 @@ img.object-bottom { object-fit: contain; object-position: center bottom; }
 .mtree-ph.is-big { scale: 2.6; z-index: 40; }
 /* phone «Розрахувати вартість»: the same black shadow as «Залишити заявку» on the first screen */
 :is([data-node-id="146:353"], [data-node-id="146:416"], [data-node-id="146:470"], [data-node-id="146:524"], [data-node-id="146:578"]) { box-shadow: 4px 4px 0 #0b0908; }
+
+/* ---------- tablet frames (Figma 174:2): interactive bits on top of the phone ones ---------- */
+.mshorts--t { gap: 23.2px; }
+.mshorts--t .short { flex: 0 0 405.9px; border-width: 1.933px; border-radius: 5.8px; }
+.tthumb { cursor: pointer; transition: transform .4s var(--ease); }
+.tthumb:hover { transform: translateY(-6px); }
+.tthumb:active { transform: translateY(-2px) scale(.98); }
+#veduchi-t [data-node-id="219:1144"] { overflow: visible; }
+:is([data-node-id="174:1149"], [data-node-id="229:51"], [data-node-id="229:132"], [data-node-id="229:204"], [data-node-id="229:276"]) { box-shadow: 6px 6px 0 #0b0908; }
+[data-node-id="174:1006"] { box-shadow: 6px 6px 0 #0b0908; }
+.tl-arrow--t { font-size: 18px; }
+/* tablet quiz: Figma's photo boxes differ in height, so the captions stood at different heights */
+#kviz-t [data-name="Коло · фото"] { height: 225.852px; overflow: visible; }
+/* tablet quiz: questions 2–4 and the form drawn by the phone code, at the size of Figma 174:1158 */
+#kviz-t .mq-opts { gap: 31px 24px; }
+#kviz-t .mq-opt { width: 240px; gap: 17px; font-size: 24px; }
+#kviz-t .mq-opt__ph { width: 226px; height: 226px; border-width: .9px; box-shadow: 4px 4px 0 #0b0908; }
+#kviz-t .mq-opt.is-picked .mq-opt__ph { box-shadow: 4px 4px 0 #ec187e; }
+#kviz-t .mq-month__c { width: 226px; height: 226px; font-size: 28px; box-shadow: 4px 4px 0 #0b0908; }
+#kviz-t .mq-month__c i { font-size: 36px; }
+#kviz-t .mq-month.is-dark .mq-month__c { font-size: 24px; padding: 0 20px; }
+#kviz-t .mq-opts.is-months { gap: 20px 18px; }
+#kviz-t .is-months .mq-month__c { width: 118px; height: 118px; font-size: 17px; }
+#kviz-t .is-months .mq-month.is-dark .mq-month__c { font-size: 15px; padding: 0; }
+#kviz-t .mq-month.is-picked .mq-month__c { box-shadow: 4px 4px 0 #ec187e; }
+#kviz-t .mq-chips { gap: 10px; }
+#kviz-t .mq-chips span { padding: 9px 18px; font-size: 18px; }
+#kviz-t .mq-form { gap: 18px; }
+#kviz-t .mq-form input { padding: 14px 2px; font-size: 22px; border-bottom-width: 1.5px; }
+#kviz-t .mq-err { font-size: 18px; }
+#kviz-t .mq-send { margin-top: 10px; padding: 22px 28px; font-size: 24px; box-shadow: 6px 6px 0 #0b0908; }
+#kviz-t .mq-back { font-size: 18px; }
+#kviz-t .mq-done { font-size: 26px; }
