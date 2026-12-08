@@ -103,6 +103,19 @@ def drop_snowflakes(html):
     return re.sub(r'<div class="[^"]*" data-node-id="[^"]*"><img [^>]*src="assets/[^"]*/imgGroup\d+\.svg"[^>]*/></div>', '', html)
 
 
+
+def replace_node(html, nid, new):
+    """Swap the whole element with data-node-id=nid (and everything inside it) for new."""
+    i = html.index(f'data-node-id="{nid}"'); start = html.rfind('<div', 0, i)
+    depth, j = 0, start
+    while True:
+        o, c = html.find('<div', j), html.find('</div>', j)
+        if o != -1 and o < c: depth += 1; j = o + 4
+        else:
+            depth -= 1; j = c + 6
+            if depth == 0: break
+    return html[:start] + new + html[j:]
+
 def link(html, nid, href, label, popup=False):
     extra = ' data-popup' if popup else ''   # opens the Tilda pop-up; without one (bare Vercel site) goes to href
     return tag(html, nid, f'data-href="{href}"{extra} role="link" tabindex="0" aria-label="{label}"')
@@ -288,6 +301,12 @@ def patch(slug, html):
         html = re.sub(r'>\s*→\s*</p>', '><span class="tl-arrow">→</span></p>', html)
     elif slug.startswith('t03'):
         html = re.sub(r'>\s*→\s*</p>', '><span class="tl-arrow tl-arrow--t">→</span></p>', html)
+    elif slug == 't04-kviz':
+        # garland 174:1201: four cropped photos whose wires and bulbs were cut at their own edges;
+        # one transparent render of the whole group (Figma, 2x) in the same box instead
+        html = replace_node(html, '174:1201', '<img class="absolute max-w-none pointer-events-none" data-node-id="174:1201" '
+                            'src="assets/t04-kviz/garland-full.webp" alt="" aria-hidden="true" decoding="async" '
+                            'style="left:-280.23px;top:676.35px;width:1560.1px;height:867.21px">')
     elif slug == '04-kviz':
         # the static answers of question 1 are drawn again by motion.js for all 3 questions + form
         for nid in ('106:540', '106:542', '106:544', '106:546', '106:548', '106:554', '106:560', '106:566'):
