@@ -79,14 +79,14 @@ function runSite(QB){
   })();
 
   let ZM = 1;
-  const isMobile = () => root.clientWidth < 768;
+  const isMobile = () => root.clientWidth < 600;
   const forcedW = +new URLSearchParams(location.search).get('w');   // ?w=390: preview a phone width in a wide window
   if (forcedW) { root.style.width = forcedW + 'px'; root.style.overflowX = 'hidden'; }
   function fit() {
     const w = forcedW || root.clientWidth;
     Z = w / 1920; root.style.setProperty('--z', Z.toFixed(5));
-    ZM = Math.min(w, 560) / 390; root.style.setProperty('--zm', ZM.toFixed(5));
-    root.style.setProperty('--zt', (w / 768).toFixed(5));   // tablet frames (768–1179 px)
+    ZM = w / 390;   /* the phone frame fills the screen (up to 599 px, then the tablet frame takes over) */ root.style.setProperty('--zm', ZM.toFixed(5));
+    root.style.setProperty('--zt', (w / 768).toFixed(5));   // tablet frames (600–1179 px)
   }
   fit();
   addEventListener('resize', fit);

@@ -16068,15 +16068,15 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .sec--m { display: none; }
 .frame--m { width: 390px; zoom: var(--zm, 1); display: none; margin: 0 auto; }
 .frame--m.is-on { display: block; }
-/* tablet: the 768 px Figma frames (174:2), zoomed to the window width */
+/* tablet: the 768 px Figma frames (174:2), zoomed to the window width (600–1179 px) */
 .sec--t { display: none; }
 .frame--t { width: 768px; zoom: var(--zt, 1); display: none; }
 .frame--t.is-on { display: block; }
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .sec--d { display: none; }
   .sec--m { display: block; }
 }
-@media (min-width: 768px) and (max-width: 1179px) {
+@media (min-width: 600px) and (max-width: 1179px) {
   .sec--d { display: none; }
   .sec--t { display: block; }
 }
