@@ -1,0 +1,93 @@
+<!-- Figma 199:3 «Ваш корпоратив може бути таким»: video slider, built by hand (tools/build.py inlines it) -->
+<style>
+.vs{position:relative;height:1064px;font-family:'Montserrat',sans-serif;color:#0b0908}
+.vs__band{position:absolute;left:0;top:0;width:100%;height:600px;background:#d3086a}
+.vs__h{position:absolute;left:60px;top:70px;margin:0;font-size:75px;line-height:1.02;font-weight:800;text-transform:uppercase;color:#fdff83;white-space:nowrap}
+.vs__o{display:inline-block;position:relative;width:.62em;height:1em;vertical-align:top}
+.vs__o img{position:absolute;left:-.02em;top:.08em;width:.70em;transform:rotate(-5deg)}
+.vs__stage{position:absolute;left:0;top:196px;width:100%;height:687px}
+.vs__slide{position:absolute;left:350px;top:0;width:1221px;height:687px;border-radius:3px;overflow:hidden;background:#1b1716;
+  transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .6s cubic-bezier(.22,1,.36,1);cursor:pointer}
+.vs__slide img,.vs__slide iframe{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border:0}
+.vs__play{position:absolute;left:50%;top:50%;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:#ec187e;
+  border:2.67px solid #0b0908;box-shadow:6px 6px 0 #0b0908;transition:transform .3s cubic-bezier(.22,1,.36,1),opacity .3s;opacity:0;pointer-events:none}
+.vs__play::after{content:'';position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:22px 0 22px 36px;border-color:transparent transparent transparent #fff}
+.vs__slide.is-on .vs__play{opacity:1}
+.vs__slide.is-on:hover .vs__play{transform:scale(1.06)}
+.vs__cap{position:absolute;left:350px;top:911px;width:1221px;margin:0;text-align:center;font-size:30px;line-height:37px;font-weight:700;text-transform:uppercase}
+.vs__ctr{position:absolute;left:50%;top:984px;transform:translateX(-50%);display:flex;align-items:center;gap:24px}
+.vs__arr{position:relative;width:45px;height:45px;border:1px solid #0b0908;border-radius:50%;background:none;padding:0}
+.vs__arr:hover{background:#efede8}
+.vs__dots{display:flex;align-items:center;gap:8px}
+.vs__dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#0b0908;cursor:pointer;transition:width .4s cubic-bezier(.22,1,.36,1),background-color .3s}
+.vs__dots button.is-on{width:24px;background:#e72788}
+/* phone frame (Figma 207:2) */
+.vs--m{height:468px}
+.vs--m .vs__band{height:238px}
+.vs--m .vs__h{left:20px;top:18px;font-size:32px;line-height:34px;font-weight:700;white-space:normal}
+.vs--m .vs__stage{top:114px;height:204px}
+.vs--m .vs__slide{left:14px;width:363px;height:204px}
+.vs--m .vs__play{width:51px;height:51px;margin:-25.5px 0 0 -25.5px;border-width:2px;box-shadow:3px 3px 0 #0b0908}
+.vs--m .vs__play::after{border-width:10px 0 10px 16px}
+.vs--m .vs__cap{left:20px;top:346px;width:350px;font-size:22px;line-height:27px;font-weight:800}
+.vs--m .vs__ctr{top:401px;gap:16px}
+.vs--m .vs__arr{width:44px;height:44px}
+.vs--m .vs__dots{gap:6px}
+.vs--m .vs__dots button{width:6px;height:6px}
+.vs--m .vs__dots button.is-on{width:20px}
+@media (prefers-reduced-motion:reduce){.vs__slide{transition:opacity .3s}}
+</style>
+<div class="vs" data-vs data-near="1147.5" data-k="0.8387">
+  <div class="vs__band" aria-hidden="true"></div>
+  <h2 class="vs__h" aria-label="Ваш корпоратив може бути таким">Ваш корп<span class="vs__o" aria-hidden="true"><img src="assets/raster/O-lemon.png" alt=""></span>ратив може бути таким</h2>
+  <div class="vs__stage" data-vs-stage></div>
+  <p class="vs__cap" data-vs-cap aria-live="polite"></p>
+  <div class="vs__ctr">
+    <button class="vs__arr chev chev--dark" type="button" data-vs-prev aria-label="Попереднє відео"></button>
+    <div class="vs__dots" data-vs-dots></div>
+    <button class="vs__arr chev chev--dark chev--r" type="button" data-vs-next aria-label="Наступне відео"></button>
+  </div>
+</div>
+<script>
+(function(run){ document.readyState==='loading' ? document.addEventListener('DOMContentLoaded',run) : run(); })(function(){
+  // order and names from the hidden «Дані слайдів» layer of Figma 199:3
+  var SLIDES=[['EVN2byCrU70','Секретна вечірка'],['kCu4llL34yM','Стаємо на крило'],['eOX99k186wI','Ставки зроблені'],['Lom01TDleuI','Квіз'],
+    ['Ixk_KujgATs','Секретна вечірка'],['EBGekSBFEeU','Спіритичний сеанс'],['XGZG2npJOZA','Ставки зроблені'],['EfNBwn5FfNs','Ставки зроблені'],['7L0g0ii-XG8','Спіритичний сеанс']];
+  [].forEach.call(document.querySelectorAll('[data-vs]'),function(root){
+    if(root.dataset.vsReady)return; root.dataset.vsReady=1;
+    var stage=root.querySelector('[data-vs-stage]'),cap=root.querySelector('[data-vs-cap]'),dots=root.querySelector('[data-vs-dots]');
+    var near=+root.dataset.near,k=+root.dataset.k,n=SLIDES.length,cur=0;
+    // written as «key: 'assets/…'» so tools/embed.py prefixes the Vercel base for the Tilda page
+    var A={dir: 'assets/09/'};
+    var els=SLIDES.map(function(s,i){
+      var d=document.createElement('div'); d.className='vs__slide'; d.dataset.yt=s[0]; d.setAttribute('role','button'); d.tabIndex=-1;
+      d.setAttribute('aria-label','Дивитися відео: '+s[1]);
+      d.innerHTML='<img src="'+A.dir+s[0]+'.webp" alt="" decoding="async"><span class="vs__play" aria-hidden="true"></span>';
+      stage.appendChild(d);
+      var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Відео '+(i+1)+' з '+n); dots.appendChild(b);
+      return d;});
+    function stop(){els.forEach(function(e){var f=e.querySelector('iframe'); if(f)f.remove();});}
+    function show(i){
+      stop(); cur=(i+n)%n;
+      els.forEach(function(e,j){
+        var off=((j-cur+n+Math.floor(n/2))%n)-Math.floor(n/2);   // -4..4, neighbours are -1 and 1
+        var far=Math.abs(off)>1;
+        e.style.transform='translateX('+(off*near)+'px) scale('+(off?k:1)+')';
+        e.style.opacity=far?0:1; e.style.zIndex=off?1:2; e.style.visibility=Math.abs(off)>2?'hidden':'';
+        e.classList.toggle('is-on',!off); e.tabIndex=off?-1:0;});
+      cap.textContent='«'+SLIDES[cur][1]+'»';
+      [].forEach.call(dots.children,function(d,j){d.classList.toggle('is-on',j===cur);});
+    }
+    function play(e){ if(e.querySelector('iframe'))return;
+      e.insertAdjacentHTML('beforeend','<iframe src="https://www.youtube-nocookie.com/embed/'+e.dataset.yt+'?autoplay=1&playsinline=1&rel=0" title="Відео з корпоративу" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>');}
+    stage.addEventListener('click',function(ev){var e=ev.target.closest('.vs__slide'); if(!e)return; var j=els.indexOf(e); if(j===cur)play(e); else show(j);});
+    stage.addEventListener('keydown',function(ev){if((ev.key==='Enter'||ev.key===' ')&&ev.target.classList.contains('is-on')){ev.preventDefault();play(ev.target);}});
+    root.querySelector('[data-vs-prev]').addEventListener('click',function(){show(cur-1);});
+    root.querySelector('[data-vs-next]').addEventListener('click',function(){show(cur+1);});
+    dots.addEventListener('click',function(ev){var b=ev.target.closest('button'); if(b)show([].indexOf.call(dots.children,b));});
+    var x0=null; stage.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;},{passive:true});
+    stage.addEventListener('touchend',function(ev){if(x0===null)return; var dx=ev.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));});
+    show(0);
+  });
+});
+</script>
