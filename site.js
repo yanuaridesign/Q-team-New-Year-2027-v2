@@ -95,10 +95,7 @@
     if (part) { part.value = /^(380|0)\d{9}$/.test(digits) ? digits.slice(-9) : digits; fire(part); }
     else field('Phone', d.phone);
     field('Телефон, як ввели', d.phone);
-    // the quiz asks no e-mail: the pop-up's e-mail field must not stop this one lead
-    const em = tf.querySelector('[name="Email"]');
-    if (em && !em.value) { em.removeAttribute('data-tilda-req'); em.removeAttribute('aria-required'); }
-    field('Компанія', d.company || '—');
+    field('Email', d.email || '');
     field('Привід', d.occasion || ''); field('Формат', d.place || ''); field('Кількість', d.people || ''); field('Місяць', d.month || '');
     if (d.plot) field('Сюжет', d.plot);
     field('Звідки заявка', 'Квіз «Отримати розрахунок»');
@@ -532,19 +529,19 @@
           <form class="q-form" novalidate>
             <label><span class="sr">Ваше ім’я</span><input name="name" autocomplete="name" placeholder="Ваше ім’я" required></label>
             <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required></label>
-            <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії"></label>
+            <label><span class="sr">E-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></label>
             <button class="q-send" type="submit">Отримати розрахунок</button>
             <p class="q-err" role="alert" hidden></p>
           </form>`;
         const f = s.querySelector('form');
         f.addEventListener('submit', async e => {
           e.preventDefault();
-          const name = f.elements.name, phone = f.elements.phone, err = f.querySelector('.q-err');
-          const badN = !name.value.trim(), badP = phone.value.replace(/\D/g, '').length < 9;
-          name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP);
-          if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
+          const name = f.elements.name, phone = f.elements.phone, email = f.elements.email, err = f.querySelector('.q-err');
+          const badN = !name.value.trim(), badP = phone.value.replace(/\D/g, '').length < 9, badE = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+          name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP); email.classList.toggle('is-bad', badE);
+          if (badN || badP || badE) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : badP ? 'Перевірте номер телефону: потрібно щонайменше 9 цифр.' : 'Перевірте e-mail: наприклад, name@company.com.'; (badN ? name : badP ? phone : email).focus(); return; }
           err.hidden = true;
-          const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
+          const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), email: email.value.trim() };
           const send = f.querySelector('.q-send'); send.disabled = true;
           const res = await sendLead(data);
           send.disabled = false;
@@ -1097,19 +1094,19 @@
             <form class="mq-form" novalidate>
               <label><span class="sr">Ваше ім’я</span><input name="name" autocomplete="name" placeholder="Ваше ім’я" required></label>
               <label><span class="sr">Телефон</span><input name="phone" type="tel" autocomplete="tel" placeholder="+38 (0__) ___-__-__" required></label>
-              <label><span class="sr">Назва компанії</span><input name="company" autocomplete="organization" placeholder="Назва компанії"></label>
+              <label><span class="sr">E-mail</span><input name="email" type="email" autocomplete="email" inputmode="email" placeholder="E-mail" required></label>
               <p class="mq-err" role="alert" hidden></p>
               <button class="mq-send" type="submit">Отримати розрахунок</button>
             </form>`;
           const f = opts.querySelector('form');
           f.addEventListener('submit', async e => {
             e.preventDefault();
-            const name = f.elements.name, phone = f.elements.phone, err = f.querySelector('.mq-err');
-            const badN = !name.value.trim(), badP = phone.value.replace(/\D/g, '').length < 9;
-            name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP);
-            if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
+            const name = f.elements.name, phone = f.elements.phone, email = f.elements.email, err = f.querySelector('.mq-err');
+            const badN = !name.value.trim(), badP = phone.value.replace(/\D/g, '').length < 9, badE = !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.value.trim());
+            name.classList.toggle('is-bad', badN); phone.classList.toggle('is-bad', badP); email.classList.toggle('is-bad', badE);
+            if (badN || badP || badE) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : badP ? 'Перевірте номер телефону: потрібно щонайменше 9 цифр.' : 'Перевірте e-mail: наприклад, name@company.com.'; (badN ? name : badP ? phone : email).focus(); return; }
             err.hidden = true;
-            const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
+            const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), email: email.value.trim() };
             const send = f.querySelector('.mq-send'); send.disabled = true;
             const res = await sendLead(data);
             send.disabled = false;
