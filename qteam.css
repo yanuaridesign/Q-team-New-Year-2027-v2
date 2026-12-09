@@ -16325,6 +16325,56 @@ img.object-bottom { object-fit: contain; object-position: center bottom; }
 #kviz-t .mq-back { font-size: 18px; }
 #kviz-t .mq-done { font-size: 26px; }
 
+/* ---------- 11 · FAQ: the q-team.events FAQ in this page's light style (pink for turquoise, 3px corners) ---------- */
+.nfaq { background: var(--bg); padding: 120px 24px 140px; font-family: Montserrat, Arial, sans-serif; color: var(--ink); container-type: inline-size; }
+.nfaq *, .nfaq *::before, .nfaq *::after { box-sizing: border-box; }
+.nfaq__in { max-width: 1200px; margin: 0 auto; }
+.nfaq__top { text-align: center; margin-bottom: 48px; }
+.nfaq__badge { display: inline-block; padding: 10px 20px; border: 1px solid var(--ink); border-radius: 3px; background: #fffefb;
+  color: var(--pink); font: 700 12px/1.4 Montserrat, sans-serif; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 24px; }
+.nfaq__title { max-width: 900px; margin: 0 auto 18px; font: 800 clamp(28px, 4.2cqw, 52px)/1.08 Montserrat, sans-serif; text-transform: uppercase; letter-spacing: -.01em; text-wrap: balance; }
+.nfaq__title em { font-style: normal; color: var(--pink); }
+.nfaq__lead { max-width: 760px; margin: 0 auto; font: 400 clamp(15px, 1.6cqw, 19px)/1.55 Montserrat, sans-serif; color: #3d3935; text-wrap: pretty; }
+.nfaq__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: start; }
+.nfaq__item { background: #fffefb; border: 1px solid var(--ink); border-radius: 3px; min-width: 0;
+  transition: box-shadow .3s var(--ease), transform .3s var(--ease); }
+.nfaq__item:hover { box-shadow: 4px 4px 0 var(--pink); }
+.nfaq__item.is-open { box-shadow: 6px 6px 0 var(--pink); }
+.nfaq__item h3 { margin: 0; font: inherit; }
+.nfaq__q { display: flex; align-items: center; justify-content: space-between; gap: 14px; width: 100%; min-height: var(--nfaq-h, 0);
+  padding: 24px 22px; border: 0; background: transparent; color: var(--ink); text-align: left; cursor: pointer; font: inherit; }
+.nfaq__qt { min-width: 0; font: 600 16px/1.45 Montserrat, sans-serif; overflow-wrap: break-word; transition: color .3s; }
+.nfaq__item:hover .nfaq__qt, .nfaq__item.is-open .nfaq__qt { color: var(--pink); }
+.nfaq__ic { flex: 0 0 30px; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center;
+  border: 1px solid var(--pink); border-radius: 3px; color: var(--pink); transition: background-color .3s, color .3s; }
+.nfaq__ic::before { content: '+'; font: 400 24px/1 Montserrat, sans-serif; }
+.nfaq__item.is-open .nfaq__ic { background: var(--pink); color: #fff; }
+.nfaq__item.is-open .nfaq__ic::before { content: '−'; }
+.nfaq__a { padding: 0 22px 24px; }
+.nfaq__a[hidden] { display: none; }
+.nfaq__a p { margin: 0; padding-top: 18px; border-top: 1px solid rgba(11,9,8,.18); font: 400 15px/1.65 Montserrat, sans-serif; color: #3d3935; overflow-wrap: break-word; }
+.nfaq__a strong { font-weight: 700; color: var(--ink); }
+.nfaq__q:focus-visible, .nfaq__btn:focus-visible { outline: 2px solid var(--pink); outline-offset: 3px; }
+.nfaq__cta { margin-top: 56px; padding: clamp(28px, 3.4cqw, 48px); text-align: center; background: #fffefb; border: 1px solid var(--ink);
+  border-radius: 3px; box-shadow: 8px 8px 0 var(--pink); }
+.nfaq__cta-t { margin: 0 0 14px; font: 800 clamp(22px, 2.6cqw, 32px)/1.2 Montserrat, sans-serif; text-transform: uppercase; color: var(--pink); text-wrap: balance; }
+.nfaq__cta .nfaq__lead { font-size: 16px; }
+.nfaq__btn { display: inline-block; margin-top: 28px; padding: 20px 40px; max-width: 100%; border: 1px solid var(--ink); border-radius: 3px;
+  background: var(--pink); color: #fdff83 !important; font: 700 20px/1.2 Montserrat, sans-serif; text-transform: uppercase; text-decoration: none;
+  box-shadow: 6px 6px 0 var(--ink); transition: transform .3s var(--ease), box-shadow .3s var(--ease); }
+.nfaq__btn:hover { transform: translate(-2px, -2px); box-shadow: 8px 8px 0 var(--ink); }
+.nfaq__btn:active { transform: translate(3px, 3px); box-shadow: 3px 3px 0 var(--ink); }
+@container (max-width: 900px) { .nfaq__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@container (max-width: 580px) {
+  .nfaq__title { font-size: 25px; }
+  .nfaq__grid { grid-template-columns: 1fr; gap: 14px; }
+  .nfaq__q { padding: 20px 18px; min-height: 0; }
+  .nfaq__a { padding: 0 18px 20px; }
+  .nfaq__btn { font-size: 17px; padding: 18px 24px; box-shadow: 5px 5px 0 var(--ink); }
+}
+@media (max-width: 599px) { .nfaq { padding: 72px 16px 90px; } }
+@media (prefers-reduced-motion: reduce) { .nfaq * { transition: none !important; } }
+
 /* ---- Tilda guard ---- */
 :where(.qteam) :is(div,span,h1,h2,h3,h4,h5,h6,p,blockquote,pre,a,code,img,b,u,i,center,table,tr,th,td,video,ul,ol,li,button,strong,form,label,input,textarea,section,svg){margin:revert-layer;padding:revert-layer;border:revert-layer}
 :where(.qteam) :is(a){color:revert-layer;text-decoration:revert-layer;outline:revert-layer}

@@ -1304,4 +1304,29 @@
     function restart() { clearInterval(timer); timer = setInterval(() => { if (seen && !document.hidden && frame.offsetParent) show(cur + 1); }, 10000); }
     fill(); restart();
   })();
+
+  /* ---------- 11 · FAQ: one answer open at a time; the questions of a row share one height ---------- */
+  (() => {
+    const root = document.querySelector('.nfaq'); if (!root) return;
+    const items = [...root.querySelectorAll('.nfaq__item')], heads = items.map(i => i.querySelector('.nfaq__q'));
+    const grid = root.querySelector('.nfaq__grid');
+    let raf = 0;
+    const even = () => {
+      root.style.setProperty('--nfaq-h', '0px');
+      if (getComputedStyle(grid).gridTemplateColumns.split(' ').length < 2) return;   // one column: natural heights
+      root.style.setProperty('--nfaq-h', Math.max(...heads.map(h => Math.ceil(h.getBoundingClientRect().height))) + 'px');
+    };
+    const later = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(even); };
+    if (window.ResizeObserver) new ResizeObserver(later).observe(grid); else addEventListener('resize', later);
+    if (document.fonts) document.fonts.ready.then(later);
+    const set = (item, open) => {
+      item.classList.toggle('is-open', open);
+      item.querySelector('.nfaq__q').setAttribute('aria-expanded', String(open));
+      item.querySelector('.nfaq__a').hidden = !open;
+    };
+    heads.forEach((h, k) => h.addEventListener('click', () => {
+      const open = h.getAttribute('aria-expanded') !== 'true';
+      items.forEach((it, j) => set(it, j === k && open));
+    }));
+  })();
 })();

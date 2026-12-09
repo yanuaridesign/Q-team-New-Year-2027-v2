@@ -23,6 +23,7 @@ SECTIONS = [
     ('07-veduchi', 1158, 'veduchi', [('m07-veduchi', 967)], [('t07-veduchi', 845)]),
     ('08-a-mozhe', 1894, 'vidguky', [('m08-a-mozhe', 2182)], [('t08-a-mozhe', 3287)]),
     ('10-keysy', 0, 'keysy', [('m10-keysy', 0)], [('t10-keysy', 0)]),        # tools/gen_keysy.py; 0 = height follows the content
+    ('11-faq', 0, 'faq', None, None),                   # tools/gen_faq.py; responsive block, the main site's FAQ
 ]
 H = lambda h: f' style="height:{h}px"' if h else ''
 
