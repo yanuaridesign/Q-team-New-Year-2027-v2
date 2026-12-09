@@ -16217,6 +16217,8 @@ body { margin: 0; font-family: 'Montserrat', sans-serif; -webkit-font-smoothing:
 .mbtn { transition: transform .2s var(--ease); }
 .mbtn:active { transform: translate(2px, 2px); }
 .mq-fig { transition: transform .3s var(--ease); }
+/* the photos stick out of their circles by different amounts: same box height, so every label starts on one line */
+.mq-fig > :first-child { height: 136px; }
 .mq-fig:active, .mq-opt:active { transform: scale(.96); }
 /* chosen answer, as on desktop (Figma 127:2): the shadow and the caption turn pink, no outline */
 .mq-fig > :first-child > :first-child, .mq-opt__ph { transition: filter .3s, box-shadow .3s; }
