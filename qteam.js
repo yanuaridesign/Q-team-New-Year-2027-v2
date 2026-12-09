@@ -137,8 +137,19 @@ function runSite(QB){
     field('Привід', d.occasion || ''); field('Формат', d.place || ''); field('Кількість', d.people || ''); field('Місяць', d.month || '');
     if (d.plot) field('Сюжет', d.plot);
     field('Звідки заявка', 'Квіз «Отримати розрахунок»');
+    // Tilda answers in its own (hidden) pop-up: an error box, or the success box / its thank-you page
+    const boxes = [...tf.querySelectorAll('.js-errorbox-all')];
+    boxes.forEach(b => { b.style.display = 'none'; });
     const btn = tf.querySelector('[type="submit"]');
     if (btn) btn.click(); else tf.requestSubmit ? tf.requestSubmit() : tf.submit();
+    for (let t = 0; t < 60; t++) {
+      await new Promise(r => setTimeout(r, 200));
+      const bad = boxes.find(b => b.style.display !== 'none' && b.textContent.trim());
+      if (bad) return { ok: false, error: bad.textContent.trim() };
+      const ok = tf.querySelector('.js-successbox');
+      if (ok && ok.style.display && ok.style.display !== 'none') break;
+    }
+    return { ok: true };
   }
 
   /* ---------- the Tilda pop-up (#popup:callback, or the one named in data-popup of the Tilda block) ---------- */
@@ -569,7 +580,10 @@ function runSite(QB){
           if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
           err.hidden = true;
           const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
-          await sendLead(data);
+          const send = f.querySelector('.q-send'); send.disabled = true;
+          const res = await sendLead(data);
+          send.disabled = false;
+          if (res && !res.ok) { err.hidden = false; err.textContent = 'Не вдалося надіслати заявку. Спробуйте ще раз або натисніть «Залишити заявку».'; console.warn('Tilda:', res.error); return; }
           clearInterval(tid);
           title.textContent = 'Дякуємо! Заявку отримали';
           s.innerHTML = `<p class="q-done">З вами зв’яжеться менеджер</p>`;
@@ -1131,7 +1145,10 @@ function runSite(QB){
             if (badN || badP) { err.hidden = false; err.textContent = badN ? 'Вкажіть, як до вас звертатися.' : 'Перевірте номер телефону: потрібно щонайменше 9 цифр.'; (badN ? name : phone).focus(); return; }
             err.hidden = true;
             const data = { occasion: answers[0], place: answers[1], people: answers[2], month: answers[3], plot: plot ? plot.dataset.plot : '', name: name.value.trim(), phone: phone.value.trim(), company: f.elements.company.value.trim() };
-            await sendLead(data);
+            const send = f.querySelector('.mq-send'); send.disabled = true;
+            const res = await sendLead(data);
+            send.disabled = false;
+            if (res && !res.ok) { err.hidden = false; err.textContent = 'Не вдалося надіслати заявку. Спробуйте ще раз або натисніть «Залишити заявку».'; console.warn('Tilda:', res.error); return; }
             clearInterval(tid);
             title.textContent = 'Дякуємо! Заявку отримали';
             opts.innerHTML = `<p class="mq-done">З вами зв’яжеться менеджер</p>`;
