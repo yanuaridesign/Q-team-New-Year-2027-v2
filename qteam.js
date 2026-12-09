@@ -26,7 +26,7 @@ var started=false,start=function(){
     if(/auto|scroll|hidden/.test(c.overflowY)||/auto|scroll|hidden/.test(c.overflowX)){p.style.overflowX='clip';p.style.overflowY='visible';}}};
   unbox();addEventListener('load',unbox);addEventListener('resize',unbox);setTimeout(unbox,1500);
   // scripts inside the blocks (Популярні сюжети) do not run from innerHTML
-  [].forEach.call(stage.querySelectorAll('script'),function(o){var n=document.createElement('script');n.textContent=o.textContent;o.parentNode.replaceChild(n,o);});
+  [].forEach.call(stage.querySelectorAll('script'),function(o){var n=document.createElement('script');if(o.type)n.type=o.type;n.textContent=o.textContent;o.parentNode.replaceChild(n,o);});
   runSite(B);
 };
 // the page is built once its styles are in, so nothing shows unstyled
