@@ -572,7 +572,7 @@ function runSite(QB){
           await sendLead(data);
           clearInterval(tid);
           title.textContent = 'Дякуємо! Заявку отримали';
-          s.innerHTML = `<p class="q-done">Надішлемо розрахунок для вашої команди на ${data.phone}</p>`;
+          s.innerHTML = `<p class="q-done">З вами зв’яжеться менеджер</p>`;
         });
       }
       if (step > 0) {
@@ -1134,7 +1134,7 @@ function runSite(QB){
             await sendLead(data);
             clearInterval(tid);
             title.textContent = 'Дякуємо! Заявку отримали';
-            opts.innerHTML = `<p class="mq-done">Надішлемо розрахунок для вашої команди на ${data.phone}</p>`;
+            opts.innerHTML = `<p class="mq-done">З вами зв’яжеться менеджер</p>`;
           });
         }
         if (step === 0) title.textContent = QUIZ_Q[0].t;
