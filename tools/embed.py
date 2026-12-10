@@ -67,6 +67,8 @@ stage.dataset.qteamDone='1';
 if(!document.getElementById('qpre')){{document.body.insertAdjacentHTML('afterbegin',{json.dumps(PRE_HTML, ensure_ascii=False)});window.QPRE_T=Date.now();}}
 window.QTEAM_POPUP=stage.getAttribute('data-popup')||'#popup:callback';
 stage.classList.add('page','qteam');
+// hold a screen's height until the landing is in, so Tilda's footer does not show up top and then jump down (CLS)
+stage.style.minHeight='100vh';
 var link=function(href){{var l=[].filter.call(document.querySelectorAll('link[rel=stylesheet]'),function(x){{return x.href===href;}})[0];
   if(!l){{l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l);}}return l;}};
 link('{FONTS}');

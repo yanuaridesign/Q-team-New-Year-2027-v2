@@ -14,6 +14,8 @@ stage.dataset.qteamDone='1';
 if(!document.getElementById('qpre')){document.body.insertAdjacentHTML('afterbegin',"<div id=\"qpre\" role=\"status\" aria-label=\"Завантаження\" style=\"position:fixed;inset:0;z-index:2147483600;background:#fff;display:flex;align-items:center;justify-content:center;transition:background-color .45s ease,opacity .45s ease\"><svg viewBox=\"0 0 50 50\" width=\"54\" height=\"54\" aria-hidden=\"true\" style=\"animation:qpre-spin .9s linear infinite;transition:opacity .3s\"><circle cx=\"25\" cy=\"25\" r=\"20\" fill=\"none\" stroke=\"#ec187e\" stroke-opacity=\".18\" stroke-width=\"4\"/><circle cx=\"25\" cy=\"25\" r=\"20\" fill=\"none\" stroke=\"#ec187e\" stroke-width=\"4\" stroke-linecap=\"round\" stroke-dasharray=\"78 126\"/></svg><style>@keyframes qpre-spin{to{transform:rotate(360deg)}}</style></div>");window.QPRE_T=Date.now();}
 window.QTEAM_POPUP=stage.getAttribute('data-popup')||'#popup:callback';
 stage.classList.add('page','qteam');
+// hold a screen's height until the landing is in, so Tilda's footer does not show up top and then jump down (CLS)
+stage.style.minHeight='100vh';
 var link=function(href){var l=[].filter.call(document.querySelectorAll('link[rel=stylesheet]'),function(x){return x.href===href;})[0];
   if(!l){l=document.createElement('link');l.rel='stylesheet';l.href=href;document.head.appendChild(l);}return l;};
 link('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=Caveat:wght@700&display=swap');
@@ -46,10 +48,28 @@ function runSite(QB){
   let Z = 1;
   let HOSTS_ALL = [], QUIZ_Q = [];   // shared by the desktop blocks and their phone versions
 
-  /* ---------- first screen: the hero shown at this width (desktop, tablet or phone) loads its pictures at once.
-     Every picture ships with loading="lazy", which would hold back the polaroids until the browser gets round to them;
-     the hidden layouts keep it, so their pictures are never fetched ---------- */
-  const heroPics = [...document.querySelectorAll('#top img, #top-t img, #top-m img')].filter(i => i.closest('.sec').offsetParent);
+  // frames are zoomed to the window width; set first, so the first screen below is measured at its real size
+  let ZM = 1;
+  const isMobile = () => root.clientWidth < 600;
+  const forcedW = +new URLSearchParams(location.search).get('w');   // ?w=390: preview a phone width in a wide window
+  if (forcedW) { root.style.width = forcedW + 'px'; root.style.overflowX = 'hidden'; }
+  function fit() {
+    const w = forcedW || root.clientWidth;
+    Z = w / 1920; root.style.setProperty('--z', Z.toFixed(5));
+    ZM = w / 390;   /* the phone frame fills the screen (up to 599 px, then the tablet frame takes over) */ root.style.setProperty('--zm', ZM.toFixed(5));
+    root.style.setProperty('--zt', (w / 768).toFixed(5));   // tablet frames (600–1179 px)
+  }
+  fit();
+  addEventListener('resize', fit);
+
+  /* ---------- first screen: the hero shown at this width loads its pictures at once.
+     Every picture ships with loading="lazy", which would hold back the polaroids until the browser gets round to them.
+     The desktop tree (1180 px and up) flies in photo by photo, so all of its pictures load before the preloader lifts
+     and none flies in blank. The tablet and phone trees stand still and their frames run far below the fold,
+     so only the pictures on the first screen are waited for; the rest stay lazy, as do the hidden layouts ---------- */
+  const heroSec = [...document.querySelectorAll('#top, #top-t, #top-m')].find(s => s.offsetParent);
+  const heroPics = !heroSec ? [] : heroSec.id === 'top' ? [...heroSec.querySelectorAll('img')]
+    : [...heroSec.querySelectorAll('img')].filter(i => { const r = i.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
   heroPics.forEach(i => { i.loading = 'eager'; i.fetchPriority = 'high'; });
 
   /* ---------- preloader: the pink ring stays until every picture of the first screen and the fonts are in
@@ -84,19 +104,6 @@ function runSite(QB){
     const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
     Promise.all([preDone, loaded]).then(() => setTimeout(() => imgs.forEach(i => io.observe(i)), 800));
   })();
-
-  let ZM = 1;
-  const isMobile = () => root.clientWidth < 600;
-  const forcedW = +new URLSearchParams(location.search).get('w');   // ?w=390: preview a phone width in a wide window
-  if (forcedW) { root.style.width = forcedW + 'px'; root.style.overflowX = 'hidden'; }
-  function fit() {
-    const w = forcedW || root.clientWidth;
-    Z = w / 1920; root.style.setProperty('--z', Z.toFixed(5));
-    ZM = w / 390;   /* the phone frame fills the screen (up to 599 px, then the tablet frame takes over) */ root.style.setProperty('--zm', ZM.toFixed(5));
-    root.style.setProperty('--zt', (w / 768).toFixed(5));   // tablet frames (600–1179 px)
-  }
-  fit();
-  addEventListener('resize', fit);
 
   // one rAF loop for everything bound to scroll
   const onFrame = [];
