@@ -11,16 +11,22 @@
   let Z = 1;
   let HOSTS_ALL = [], QUIZ_Q = [];   // shared by the desktop blocks and their phone versions
 
-  /* ---------- preloader: the pink ring stays until the first screen's pictures and fonts are in
-     (at least 0.9 s, at most 4 s), then the white turns into the page colour and the page shows ---------- */
+  /* ---------- first screen: the hero shown at this width (desktop, tablet or phone) loads its pictures at once.
+     Every picture ships with loading="lazy", which would hold back the polaroids until the browser gets round to them;
+     the hidden layouts keep it, so their pictures are never fetched ---------- */
+  const heroPics = [...document.querySelectorAll('#top img, #top-t img, #top-m img')].filter(i => i.closest('.sec').offsetParent);
+  heroPics.forEach(i => { i.loading = 'eager'; i.fetchPriority = 'high'; });
+
+  /* ---------- preloader: the pink ring stays until every picture of the first screen and the fonts are in
+     (at least 0.9 s, at most 6 s), then the white turns into the page colour and the page shows ---------- */
   const preDone = (function () {
     const el = document.getElementById('qpre'); if (!el) return Promise.resolve();
     const t0 = window.QPRE_T || Date.now();
-    const pics = [...document.querySelectorAll('#top img, #top-t img, #top-m img')].filter(i => i.closest('.sec').offsetParent && i.loading !== 'lazy');
+    const pics = heroPics;
     const ok = im => im.complete ? Promise.resolve() : new Promise(r => { im.addEventListener('load', r); im.addEventListener('error', r); });
     const ready = Promise.all(pics.map(ok)).then(() => document.fonts && document.fonts.ready)
       .then(() => wait(Math.max(0, 900 - (Date.now() - t0))));
-    return Promise.race([ready, wait(Math.max(0, 4000 - (Date.now() - t0)))]).then(() => {
+    return Promise.race([ready, wait(Math.max(0, 6000 - (Date.now() - t0)))]).then(() => {
       el.firstElementChild.style.opacity = 0;
       el.style.backgroundColor = getComputedStyle(root).getPropertyValue('--bg').trim() || '#fbfaf7';
       setTimeout(() => { el.style.opacity = 0; el.style.pointerEvents = 'none'; }, 380);
@@ -29,14 +35,15 @@
     });
   })();
 
-  /* ---------- sharp vectors: brush strokes load as light webp; once the page is in, each one that comes on screen
-     is swapped for its SVG, so a zoomed phone screen shows clean edges (tiny icons keep the webp) ---------- */
+  /* ---------- sharp vectors: brush strokes load as light webp drawn at 4x; once the page is in, one that comes on screen
+     bigger than its webp can show sharply on this display is swapped for its SVG (150-400 KB each, so only when needed) ---------- */
   (function crisp() {
     const imgs = [...document.querySelectorAll('img[data-svg]')]; if (!imgs.length || !window.IntersectionObserver) return;
     const io = new IntersectionObserver(es => es.forEach(e => {
       if (!e.isIntersecting) return;
       const im = e.target, r = e.boundingClientRect; io.unobserve(im);
       if (r.width < 40 && r.height < 40) return;
+      if (im.naturalWidth && im.naturalWidth >= r.width * (devicePixelRatio || 1)) return;
       const v = new Image(); v.onload = () => { im.src = v.src; }; v.src = im.dataset.svg;
     }), { rootMargin: '300px 0px' });
     const loaded = new Promise(r => document.readyState === 'complete' ? r() : addEventListener('load', r, { once: true }));
