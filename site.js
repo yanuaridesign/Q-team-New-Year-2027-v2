@@ -599,24 +599,30 @@
   (function hosts() {
     if (!$('106:684')) return;
     const HOSTS = [
-      { name: 'Олексій Рогозін', tags: ['З Q-team з 2016 року', 'Онлайн та офлайн'],
-        desc: 'Вміє пояснити складне так, що все одразу стає зрозумілим. Професійно проводить бізнес-ігри, зокрема Cashflow, і вже десять років знайомить команди з рольовими іграми Q-team.',
+      { name: 'Олексій', tags: ['З Q-team з 2016 року', 'Онлайн та офлайн', 'Українська та англійська'],
+        desc: 'Викладач школи ведучих Q-team: виховав кілька поколінь наших ведучих. Пояснює складне так, що все одразу зрозуміло, і професійно веде бізнес-гру Cashflow.',
         label: 'Улюблена гра', quote: '«Різдвяний детектив»: тут майже немає невинних, і спостерігати, як люди вигадують собі алібі, окрема розвага.' },
-      { name: 'Євгеній Назаренко', tags: ['З Q-team з 2017 року', 'Київ', 'Онлайн та офлайн'],
-        desc: 'Професійний актор. Йому достатньо кількох реплік, щоб перенести команду в атмосферу Дикого Заходу чи гангстерської Америки 30-х років. А далі люди, які ще п\'ять хвилин тому були колегами, починають жити життям своїх персонажів.',
-        label: 'Улюблені ігри', quote: '«Ставки зроблено»: гангстери, інтриги, стиль Гетсбі. Для актора це просто подарунок!' },
-      { name: 'Дар\'я Стрільчук', tags: ['Одеса', 'Онлайн та офлайн'],
+      { name: 'Євгеній', tags: ['З Q-team з 2016 року', 'Київ', 'Онлайн та офлайн'],
+        desc: 'Професійний актор, знімався в серіалах. Гумор у нього тонкий і влучний, а імпровізація сильна. Співає наживо й перевтілюється в кіногероїв, від Маски до Фредді Меркʼюрі. Вів свята для Ciklum, Genesis, Sixt та AltexSoft.',
+        label: 'Улюблені ігри', quote: '«Ставки зроблено»: гангстери, інтриги, стиль Гетсбі. Для актора, який живе перевтіленнями, це просто подарунок!' },
+      { name: 'Дар\'я', tags: ['Одеса', 'Онлайн та офлайн'],
         desc: 'Вміє передавати одеське сонце навіть через Zoom. Трохи одеського гумору, багато тепла, впевненості й щирого інтересу до людей.',
         label: 'Улюблена гра', quote: '«Спіритичний сеанс»: момент, коли дорослі серйозні люди хором викликають дух лорда Корнуелла!' },
-      { name: 'Марія Чорна', tags: ['З Q-team з 2018 року', 'Онлайн', 'Українська та англійська'],
+      { name: 'Марія', tags: ['З Q-team з 2018 року', 'Онлайн', 'Українська та англійська'],
         desc: 'Учасниця та капітанка команди «Холостячки» в «Лізі сміху», працювала на радіо. Живе у Великій Британії й проводить онлайн-корпоративи українською та англійською.',
         label: 'Улюблена гра', quote: '«Зимовий детектив»: коли Грінч говорить про дедлайни, а Снігова королева вимагає KPI.' },
-      { name: 'Тимофій Копилов', tags: ['З Q-team з 2017 року', 'Переважно онлайн'],
+      { name: 'Тимофій', tags: ['З Q-team з 2017 року', 'Переважно онлайн'],
         desc: 'З ним швидко перестаєш відчувати себе на офіційному заході. Трохи гумору, дружня розмова, жодного офіціозу. Один із лідерів за кількістю онлайн-корпоративів.',
         label: 'Улюблена програма', quote: '«Капсула часу»: посміятися, подякувати колегам і залишити собі послання в майбутнє. Без пафосу та довгих промов.' },
-      { name: 'Микита Гостієв', tags: ['З Q-team з 2022 року', 'Київ', 'Онлайн та офлайн'],
-        desc: 'Прийшов до Q-team уже досвідченим ведучим і знайшов улюблений формат: допомагати людям знайомитися, домовлятися й відкривати колег із несподіваного боку.',
+      { name: 'Микита', tags: ['З Q-team з 2022 року', 'Київ', 'Онлайн та офлайн'],
+        desc: 'Прийшов до Q-team уже досвідченим ведучим. Має великий запас інтерактивів і почувається як риба у воді навіть без жорсткого сценарію: будь-яку паузу чи несподіванку вирулить так, що гості не помітять.',
         label: 'Улюблена гра', quote: '«Козацький драйв»: подорожуємо Україною, змагаємося, сміємося і розуміємо, як багато у нас спільного.' },
+      { name: 'Костянтин', tags: ['25+ років на сцені', 'Київ', 'Шоумен і MC'],
+        desc: 'Шоумен і MC з 1999 року: починав у легендарному «Динамо Люкс», був резидентом провідних клубів Києва. Тримає драйв від першого привітання до фінального треку, жартує інтелігентно й обходиться без нав\'язливих шаблонів.',
+        label: 'Його стихія', quote: 'Великі зали й гучні вечірки: новорічні, дні народження компаній, презентації брендів. Велика публіка для нього звична справа.', photo: 'assets/07-veduchi/host-kostia.webp' },
+      { name: 'Олексій Самульов', tags: ['Засновник Q-team', 'Українська та англійська'],
+        desc: 'Заснував Q-team і досі сам виходить до гостей. Знавець «Що? Де? Коли?». Пише питання під вашу компанію, із внутрішніми жартами, ще й двома мовами. Експерт у командоутворенні, підприємець, дослідник командної взаємодії, сценарист, спікер і фасилітатор стратегічних сесій.',
+        cap: 'Самульов', label: 'Улюблені ігри', quote: '«Елітарний квіз» у стилі Black Tie. А для тих, хто хоче екзотики, «Втеча через Атлантику».', photo: 'assets/07-veduchi/host-oleksii.webp' },
     ];
     // per-host layout from the Figma states 139:2 … 139:454: text offsets, sticker and its arrow
     // st: sticker origin, inner width, quote width; cu: arrow transform (Figma relativeTransform) and size
@@ -628,6 +634,8 @@
       { name: 0, tags: 87, desc: 213, descW: 664.89, tagsW: 544, st: [1508.49, 660.57, 345.61, 311.32], cu: [-0.815, -0.579, 1491.406, -0.579, 0.815, 659.96, 94.13, 79.47] },
       { name: 50, tags: 118, desc: 188.55, descW: 559.86, tagsW: 544, nameW: 559.86, st: [1518.49, 621.06, 345.61, 311.32], cu: [-1, -0.023, 1514.611, -0.023, 1, 634.881, 75.86, 64.05] },
       { name: 0, tags: 87, desc: 213.1, descW: 633.65, tagsW: 544, st: [1485.31, 612.37, 368.79, 326.35], cu: [-0.941, -0.338, 1494.471, -0.338, 0.941, 615.709, 75.86, 64.05] },
+      { name: 0, tags: 87, desc: 213.1, descW: 633.65, tagsW: 544, st: [1485.31, 612.37, 368.79, 326.35], cu: [-0.941, -0.338, 1494.471, -0.338, 0.941, 615.709, 75.86, 64.05] },
+      { name: -50.5, wrap: 1, tags: 87, desc: 163.1, descW: 633.65, tagsW: 585, st: [1485.31, 562.37, 368.79, 326.35], cu: [-0.941, -0.338, 1494.471, -0.338, 0.941, 565.709, 75.86, 64.05] },
     ];
     HOSTS_ALL = HOSTS;
     const sec = document.getElementById('veduchi'), frame = sec.querySelector('.frame');
@@ -672,9 +680,9 @@
     }
     function fill(slotsOnly) {
       slots.forEach((s, i) => {
-        const k = (cur + i) % HOSTS.length, h = HOSTS[k];
+        const k = i === 5 ? (cur + HOSTS.length - 1) % HOSTS.length : (cur + i) % HOSTS.length, h = HOSTS[k];
         s.img.src = h.photo; s.img.alt = h.name; s.img.loading = 'eager';
-        if (s.tag) s.tag.textContent = h.name.split(' ')[0] + ' ';
+        if (s.tag) s.tag.textContent = (h.cap || h.name.split(' ')[0]) + ' ';
         if (i) { s.box.dataset.host = k; s.box.setAttribute('aria-label', 'Показати: ' + h.name); }
       });
       if (!slotsOnly) fillText();
@@ -698,7 +706,7 @@
     function show(k) {
       k = (k + HOSTS.length) % HOSTS.length;
       if (k === cur || busy) return;
-      let delta = k - cur; if (delta > 3) delta -= 6; if (delta < -2) delta += 6;
+      let delta = ((k - cur) % HOSTS.length + HOSTS.length) % HOSTS.length; if (delta > HOSTS.length / 2) delta -= HOSTS.length;
       if (reduce) { cur = k; return fill(); }
       busy = true;
       const before = ORDER.map(i => slots[i].box.getBoundingClientRect());
@@ -909,6 +917,7 @@
     const num = (el, key) => { const m = (el.getAttribute('class') || '').match(new RegExp(key + '-\\[([\\d.]+)px\\]')); return m ? +m[1] : 0; };
     // Figma dots: the current one is a long pink pill, the rest small dark circles
     function dotsCtl(box, count) {
+      while (box.children.length < count) box.appendChild(box.lastElementChild.cloneNode(true));
       const all = [...box.children], big = num(all[0], 'w'), small = num(all[1], 'size');
       all.forEach((d, i) => { if (i >= count) d.style.display = 'none'; d.classList.add('mdot'); });
       return k => all.forEach((d, i) => { d.style.width = (i === k ? big : small) + 'px'; d.style.background = i === k ? '#e72788' : '#0b0908'; });
@@ -1257,8 +1266,10 @@
     const nameEl = $('174:1386'), tags = $('174:1387'), desc = $('174:1393'), label = $('174:1395'), quote = $('174:1396');
     const sticker = $('174:1394'), curl = $('174:1416'), row = $('219:1144');
     const thumbs = [...row.children], tpl = tags.firstElementChild.cloneNode(true);
-    const dots = [...$('174:1403').children];
+    const dotBox = $('174:1403'); while (dotBox.children.length < n) dotBox.appendChild(dotBox.lastElementChild.cloneNode(true));
+    const dots = [...dotBox.children];
     const t0 = { sticker: sticker.offsetTop, curl: curl.offsetTop, curlL: curl.offsetLeft };
+    const f0 = root.offsetHeight, pad0 = f0 - (row.offsetTop + row.offsetHeight);   // frame height and the space under the thumbnails
     // per-host layout from the Figma states 174:1383, 237:2, 237:51, 237:98, 237:147, 237:194 (positions in the 768 frame)
     // name, tags, desc top · desc font size · sticker and arrow top (Figma node y) · arrow x and rotation · thumbnails top
     const FIG = { sticker: 423.15, curl: 444.02, curlX: 663.19, curlR: 14.05 };
@@ -1269,6 +1280,8 @@
       { name: 152.93, tags: 202.31, desc: 277.53, fs: 16, st: 413.15, cu: 434.02, row: 542.16 },
       { name: 152.93, tags: 242.92, desc: 317.48, fs: 16, st: 425.37, cu: 446.24, row: 542 },
       { name: 145.93, tags: 237.01, desc: 313.48, fs: 15, st: 418.37, cu: 439.24, row: 542.37 },
+      { name: 152.93, tags: 252.92, desc: 297.27, fs: 15, st: 423.15, cu: 444.02, row: 547.16 },
+      { name: 152.93, tags: 252.92, desc: 297.27, fs: 15, st: 423.15, cu: 444.02, row: 547.16 },
     ];
     tags.style.flexWrap = 'wrap'; tags.style.width = '316px'; tags.style.rowGap = '5px';
     desc.style.height = 'auto';
@@ -1285,17 +1298,23 @@
       thumbs.forEach((t, i) => {
         const k = (cur + 1 + i) % n; t.dataset.k = k;
         const im = photo(t); im.loading = 'eager'; im.src = H[k].photo;
-        t.querySelector('p').textContent = H[k].name.split(' ')[0];
+        t.querySelector('p').textContent = H[k].cap || H[k].name.split(' ')[0];
         t.setAttribute('aria-label', 'Показати ведучого: ' + H[k].name);
       });
       const L = LT[cur] || LT[0];
-      nameEl.style.top = L.name + 'px'; tags.style.top = L.tags + 'px';
-      desc.style.top = L.desc + 'px'; desc.style.fontSize = L.fs + 'px';
-      sticker.style.top = (t0.sticker + L.st - FIG.sticker) + 'px';
-      curl.style.top = (t0.curl + L.cu - FIG.curl) + 'px';
+      // the Figma offsets are the minimum: a longer name, tags or text push everything under them down
+      nameEl.style.top = L.name + 'px'; desc.style.fontSize = L.fs + 'px';
+      const tTop = Math.max(L.tags, L.name + nameEl.offsetHeight + 16);
+      tags.style.top = tTop + 'px';
+      const dTop = Math.max(L.desc, tTop + tags.offsetHeight + 16);
+      desc.style.top = dTop + 'px';
+      const shift = Math.max(0, dTop + desc.offsetHeight + 22 - L.st);
+      sticker.style.top = (t0.sticker + L.st - FIG.sticker + shift) + 'px';
+      curl.style.top = (t0.curl + L.cu - FIG.curl + shift) + 'px';
       curl.style.left = (t0.curlL + (L.cuX || FIG.curlX) - FIG.curlX) + 'px';
       curl.style.transform = L.cuR ? 'rotate(' + (FIG.curlR - L.cuR) + 'deg)' : '';
-      row.style.top = L.row + 'px';
+      row.style.top = (L.row + shift) + 'px';
+      frame.style.height = root.style.height = Math.max(f0, L.row + shift + row.offsetHeight + pad0) + 'px';
       dots.forEach((d, i) => { d.classList.add('mdot'); d.style.width = (i === cur ? 29.763 : 9.921) + 'px'; d.style.background = i === cur ? '#e72788' : '#0b0908'; });
     }
     function show(k) {
