@@ -20,6 +20,7 @@ SECTIONS = [
     ('05-syuzhety', 0, 'syuzhety', None, None),         # live block, own height, shared by all layouts
     ('09-video', 1064, 'video', [('m09-video', 468)], [('t09-video', 702)]),  # hand-built slider (Figma 199:3 / 207:2 / 222:113)
     ('06-bezpeka', 1041, 'bezpeka', [('m06-bezpeka', 1570)], [('t06-bezpeka', 1406)]),
+    ('12-lokatsii', 811, 'lokatsii', [('m12-lokatsii', 0)], [('t12-lokatsii', 0)]),  # hand-built (Figma 284:2 / 296:2 / 296:56), height of phone and tablet follows the content
     ('07-veduchi', 1158, 'veduchi', [('m07-veduchi', 967)], [('t07-veduchi', 845)]),
     ('08-a-mozhe', 1894, 'vidguky', [('m08-a-mozhe', 2182)], [('t08-a-mozhe', 3287)]),
     ('10-keysy', 0, 'keysy', [('m10-keysy', 0)], [('t10-keysy', 0)]),        # tools/gen_keysy.py; 0 = height follows the content

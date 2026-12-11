@@ -1,0 +1,149 @@
+<!-- Figma 284:2 (desktop) · 296:2 (tablet) · 296:56 (phone) «Локації на виїзд»: built by hand (tools/build.py inlines it); styles and script live here -->
+<style>
+.lc{position:relative;width:1920px;height:811px;font-family:'Montserrat',sans-serif;color:#0b0908}
+.lc__h{position:absolute;left:60px;top:70px;margin:0;font:700 75px/76px 'Montserrat',sans-serif;text-transform:uppercase;z-index:2;white-space:nowrap}
+.lc__tag{position:absolute;left:514px;top:130.5px;width:296.1px;height:190.6px;transform:translate(-50%,-50%) rotate(-24.38deg);mix-blend-mode:multiply;z-index:1;pointer-events:none;user-select:none}
+.lc__tagt{position:absolute;left:526px;top:116.8px;width:150px;margin:0;transform:translate(-50%,-50%) rotate(-12.05deg);font:700 25px/.8 'Caveat',cursive;letter-spacing:-.02em;text-align:center;color:#e72788;z-index:3;pointer-events:none}
+.lc__snow{position:absolute;width:58px;height:51px;pointer-events:none}
+.lc__pills{position:absolute;left:60px;top:264px;width:780px;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px}
+.lc__pill{display:block;border:0;margin:0;font:600 18px/normal 'Montserrat',sans-serif;padding:13px 22px;border-radius:999px;background:#efeeea;color:#0b0908;cursor:pointer;white-space:nowrap;transition:background-color .3s,color .3s}
+.lc__pill:hover{background:#e6e4de}
+.lc__pill.is-on{background:#d3086a;color:#fff;cursor:default}
+.lc__pill--ghost{background:rgba(239,238,234,.6);color:rgba(0,0,0,.35);cursor:default}
+.lc__pill--ghost:hover{background:rgba(239,238,234,.6)}
+.lc__ds{position:absolute;left:60px;top:412px;width:720px;display:grid}
+.lc__d{grid-area:1/1;margin:0;font:500 20px/1 'Montserrat',sans-serif;opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
+.lc__d.is-on{opacity:1;visibility:visible;transition:opacity .5s .1s,visibility 0s}
+.lc__cta{position:absolute;left:60px;top:634px;width:400px;height:76px;display:flex;align-items:center;justify-content:center;background:#d3086a;box-shadow:6px 6px 0 #0b0908;
+  color:#fdff83;font:700 26px/normal 'Montserrat',sans-serif;text-transform:uppercase;text-decoration:none;transition:transform .3s cubic-bezier(.22,1,.36,1)}
+.lc__cta:hover{transform:translate(-2px,-2px)}
+.lc__ph{position:absolute;left:942px;top:70px;width:918px;height:640px;border:1px solid #000;border-radius:3px;box-shadow:14.62px 14.62px 0 #000;background:#000;overflow:hidden;touch-action:pan-y}
+.lc__ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s cubic-bezier(.22,1,.36,1);user-select:none;-webkit-user-drag:none}
+.lc__ph img.is-on{opacity:1}
+.lc__ph::after{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,0) 62%,rgba(0,0,0,.3));pointer-events:none}
+.lc__chip{position:absolute;left:28px;top:36px;z-index:2;margin:0;padding:11px 22px;border-radius:999px;background:#fdff83;font:600 20px/normal 'Montserrat',sans-serif}
+.lc__tags{position:absolute;left:28px;bottom:19px;z-index:2;display:flex;flex-wrap:wrap;gap:12px;margin:0;padding:0;list-style:none;max-width:860px}
+.lc__tags li{padding:11px 20px;border:1px solid #f3efe5;border-radius:999px;background:rgba(0,0,0,.35);color:#f3efe5;font:600 16px/normal 'Montserrat',sans-serif;white-space:nowrap}
+.lc__ctl{position:absolute;left:1401px;top:747px;transform:translateX(-50%);display:flex;align-items:center;gap:24px}
+.lc__arr{position:relative;width:45px;height:45px;border:1px solid #0b0908;border-radius:50%;background:none;padding:0}
+.lc__arr:hover{background:#efede8}
+.lc__dots{display:flex;align-items:center;gap:8px}
+.lc__dots button{width:8px;height:8px;padding:0;border:0;border-radius:99px;background:#0b0908;cursor:pointer;transition:width .4s cubic-bezier(.22,1,.36,1),background-color .3s}
+.lc__dots button.is-on{width:24px;background:#e72788}
+/* tablet · Figma 296:2 */
+.lc--t{width:768px;height:auto;padding:200px 40px 90px;display:grid;grid-template-columns:387px 1fr;align-items:start}
+.lc--t .lc__h{left:40px;top:36px;font-size:60px;line-height:64px}
+.lc--t .lc__tag{left:405.9px;top:85.7px;width:242.8px;height:156.3px}
+.lc--t .lc__tagt{left:415.6px;top:73.9px;width:123px;font-size:20.5px}
+.lc--t .lc__pills,.lc--t .lc__ph,.lc--t .lc__ds,.lc--t .lc__cta,.lc--t .lc__ctl{position:relative;left:auto;top:auto;transform:none}
+.lc--t .lc__pills{grid-column:1/-1;grid-row:1;width:688px;gap:10px}
+.lc--t .lc__pill{font-size:16px;padding:12px 20px}
+.lc--t .lc__ph{grid-column:1/-1;grid-row:2;width:688px;height:430px;margin-top:32px;box-shadow:11px 11px 0 #000}
+.lc--t .lc__chip{left:15px;top:15px;padding:9px 20px;font-size:18px}
+.lc--t .lc__tags{left:15px;bottom:21px;gap:8px;max-width:650px}
+.lc--t .lc__tags li{padding:9px 16px;font-size:15px;background:rgba(24,24,23,.34);color:#efede8}
+.lc--t .lc__ds{grid-column:1;grid-row:3;margin-top:44px;width:387px}
+.lc--t .lc__d{font-size:18px}
+.lc--t .lc__ctl{grid-column:2;grid-row:3;justify-self:end;margin:32px -10px 0 0;gap:24px;left:auto}
+.lc--t .lc__arr{width:42px;height:42px}
+.lc--t .lc__cta{grid-column:1/-1;grid-row:4;margin-top:40px;width:400px;height:68px;font-size:22px;box-shadow:5px 5px 0 #0b0908}
+/* phone · Figma 296:56 */
+.lc--m{width:390px;height:auto;padding:140px 20px 50px;display:flex;flex-direction:column;align-items:flex-start}
+.lc--m .lc__h{left:20px;top:28px;font-size:40px;line-height:44px}
+.lc--m .lc__tag{left:272.2px;top:60.8px;width:179.9px;height:115.8px}
+.lc--m .lc__tagt{left:279.4px;top:52.3px;width:91.1px;font-size:15.2px}
+.lc--m .lc__pills,.lc--m .lc__ph,.lc--m .lc__ds,.lc--m .lc__cta,.lc--m .lc__ctl{position:relative;left:auto;top:auto;transform:none}
+.lc--m .lc__pills{order:1;width:354px;gap:6px}
+.lc--m .lc__pill{font-size:11px;padding:7px 8px}
+.lc--m .lc__ph{order:2;width:350px;height:250px;margin-top:19px;box-shadow:7px 7px 0 #000}
+.lc--m .lc__chip{left:14px;top:15px;padding:8px 16px;font-size:15px}
+.lc--m .lc__tags{left:14px;bottom:5px;gap:8px;max-width:330px}
+.lc--m .lc__tags li{padding:7px 14px;font-size:10px;background:rgba(0,0,0,.45)}
+.lc--m .lc__ds{order:3;margin-top:24px;width:350px}
+.lc--m .lc__d{font-size:16px}
+.lc--m .lc__ctl{order:4;margin-top:30px;gap:21px}
+.lc--m .lc__arr{width:38px;height:38px}
+.lc--m .lc__dots{gap:7px}
+.lc--m .lc__dots button{width:7px;height:7px}
+.lc--m .lc__dots button.is-on{width:21px}
+.lc--m .lc__cta{order:5;margin-top:36px;width:350px;height:60px;font-size:20px;box-shadow:4px 4px 0 #0b0908}
+/* phone and tablet: only the active text takes room, the block below follows its height */
+.lc--t .lc__d,.lc--m .lc__d{grid-area:auto;display:none;opacity:1;visibility:visible;transition:none}
+.lc--t .lc__d.is-on,.lc--m .lc__d.is-on{display:block;animation:lcIn .5s cubic-bezier(.22,1,.36,1)}
+@keyframes lcIn{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.lc__ph img,.lc__d{transition:opacity .2s}}
+</style>
+<div class="lc" data-lc>
+  <h2 class="lc__h" aria-label="Локації на виїзд">Локації<br>на виїзд</h2>
+  <img class="lc__tag" src="assets/12/label.webp" alt="" aria-hidden="true" decoding="async">
+  <p class="lc__tagt">разом із партнерськими знижками</p>
+  <img class="lc__snow" style="left:686px;top:659px" src="assets/snowflake.svg" alt="" aria-hidden="true">
+  <img class="lc__snow" style="left:2px;top:518px" src="assets/snowflake.svg" alt="" aria-hidden="true">
+  <img class="lc__snow" style="left:826px;top:111px" src="assets/snowflake.svg" alt="" aria-hidden="true">
+  <ul class="lc__pills" data-lc-pills>
+    <li><button class="lc__pill is-on" type="button">Fiji Lounge Bar</button></li>
+    <li><button class="lc__pill" type="button">Баккара</button></li>
+    <li><button class="lc__pill" type="button">Prynada</button></li>
+    <li><button class="lc__pill" type="button">Normal Art</button></li>
+    <li><button class="lc__pill" type="button">HayLoft</button></li>
+    <li><button class="lc__pill" type="button">Кафе</button></li>
+    <li><button class="lc__pill" type="button">Офіс</button></li>
+    <li><button class="lc__pill" type="button">Карпати</button></li>
+    <li><span class="lc__pill lc__pill--ghost">Ще 20+ локацій</span></li>
+  </ul>
+  <div class="lc__ds" data-lc-desc aria-live="polite"></div>
+  <a class="lc__cta" href="#kviz">Отримати програму</a>
+  <div class="lc__ph" data-lc-photo>
+    <p class="lc__chip" data-lc-name>Fiji Lounge Bar</p>
+    <ul class="lc__tags" data-lc-tags></ul>
+  </div>
+  <div class="lc__ctl">
+    <button class="lc__arr chev chev--dark" type="button" data-lc-prev aria-label="Попередня локація"></button>
+    <div class="lc__dots" data-lc-dots></div>
+    <button class="lc__arr chev chev--dark chev--r" type="button" data-lc-next aria-label="Наступна локація"></button>
+  </div>
+</div>
+<script>
+(function(run){ document.readyState==='loading' ? document.addEventListener('DOMContentLoaded',run) : run(); })(function(){
+  // order, names, tags and texts from the board «Фото і тексти для узгодження» (Figma 295:2)
+  var LOC=[
+    ['fiji','Fiji Lounge Bar',['Лаунж-бар, караоке','вул. Сагайдачного, 14В'],'Просторий заклад із трьома залами, лаунж-баром, караоке та відкритою терасою. В історичній частині міста, звідки за кілька хвилин можна дістатися набережної.'],
+    ['bakkara','Баккара',['Арт-готель на воді','Венеціанський острів, 1'],'Ресторан із меблями з червоного дерева, камерна зала, готель на воді, павільйони та парк. Для святкового виїзду з розмахом.'],
+    ['prynada','Prynada',['Українська кухня','просп. Володимира Івасюка, 24'],'Тихий куточок біля набережної. Українська, вегетаріанська й європейська кухня, дитяче меню. Зали та тераса в оренду.'],
+    ['normal','Normal Art Restaurant',['Ресторан, стрит-арт','вул. Антоновича, 81'],'Ресторан у брукліньському стилі зі стрит-артом на стінах. Без дитячої зони, тому для дорослої команди.'],
+    ['hayloft','HayLoft Ukrainian BBQ',['Ресторан, BBQ','ВДНХ, просп. Глушкова, 1'],'Сільський стиль, тераса й VIP-зона з видом на яблуневий сад. Найбільша зала зі списку.'],
+    ['cafe','Кафе',['Кафе на ваш вибір'],'Підберемо кафе, яке пасує до гри: просторе з кількома залами або затишна кімната. Інтер’єр підкреслить сценарій: середньовічна таверна, літературний салон чи палуба корабля. Можна замовити страви з меню, піцу, роли або влаштувати чаювання.'],
+    ['office','Офіс',['Ведучий та реквізит приїде до вас','ваш офіс'],'Грайте, не виходячи з офісу! Ведучий привезе все потрібне й перетворить звичний інтер’єр на безлюдний острів, ковбойський салун або іншу планету. Вам лишається зібрати колег і приготувати частування.'],
+    ['karpaty','Карпати',['Виїзд у Карпати'],'Виїзд на кілька днів у гори: свіже повітря, затишний готель, програма просто неба та у залі. Усе організуємо під ключ.']];
+  // written as «key: 'assets/…'» so tools/embed.py prefixes the Vercel base for the Tilda page
+  var A={dir: 'assets/12/'};
+  function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;');}
+  [].forEach.call(document.querySelectorAll('[data-lc]'),function(root){
+    if(root.dataset.lcReady)return; root.dataset.lcReady=1;
+    var ph=root.querySelector('[data-lc-photo]'),nameEl=root.querySelector('[data-lc-name]'),tagsEl=root.querySelector('[data-lc-tags]'),
+        dEl=root.querySelector('[data-lc-desc]'),dots=root.querySelector('[data-lc-dots]'),
+        pills=[].slice.call(root.querySelectorAll('[data-lc-pills] button')),n=LOC.length,cur=0;
+    var imgs=LOC.map(function(l,i){
+      var im=document.createElement('img'); im.alt=l[1]; im.decoding='async'; if(i)im.loading='lazy'; im.src=A.dir+l[0]+'.webp';
+      ph.insertBefore(im,ph.firstChild); return im;});
+    var ds=LOC.map(function(l){var p=document.createElement('p'); p.className='lc__d'; p.textContent=l[3]; dEl.appendChild(p); return p;});
+    LOC.forEach(function(l,i){var b=document.createElement('button'); b.type='button'; b.setAttribute('aria-label','Локація '+(i+1)+' з '+n+': '+l[1]); dots.appendChild(b);});
+    function show(i){
+      cur=(i+n)%n; var l=LOC[cur];
+      imgs.forEach(function(im,j){im.classList.toggle('is-on',j===cur);});
+      ds.forEach(function(p,j){p.classList.toggle('is-on',j===cur);});
+      nameEl.textContent=l[1];
+      tagsEl.innerHTML=l[2].map(function(t){return '<li>'+esc(t)+'</li>';}).join('');
+      pills.forEach(function(b,j){b.classList.toggle('is-on',j===cur); b.setAttribute('aria-pressed',j===cur?'true':'false');});
+      [].forEach.call(dots.children,function(d,j){d.classList.toggle('is-on',j===cur);});
+    }
+    pills.forEach(function(b,j){b.addEventListener('click',function(){show(j);});});
+    root.querySelector('[data-lc-prev]').addEventListener('click',function(){show(cur-1);});
+    root.querySelector('[data-lc-next]').addEventListener('click',function(){show(cur+1);});
+    dots.addEventListener('click',function(ev){var b=ev.target.closest('button'); if(b)show([].indexOf.call(dots.children,b));});
+    var x0=null; ph.addEventListener('touchstart',function(ev){x0=ev.touches[0].clientX;},{passive:true});
+    ph.addEventListener('touchend',function(ev){if(x0===null)return; var dx=ev.changedTouches[0].clientX-x0; x0=null; if(Math.abs(dx)>40)show(cur+(dx<0?1:-1));});
+    show(0);
+  });
+});
+</script>
