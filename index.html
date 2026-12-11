@@ -665,8 +665,9 @@
 <style>
 .lc{position:relative;width:1920px;height:811px;font-family:'Montserrat',sans-serif;color:#0b0908}
 .lc__h{position:absolute;left:60px;top:70px;margin:0;font:700 75px/76px 'Montserrat',sans-serif;text-transform:uppercase;z-index:2;white-space:nowrap}
-.lc__tag{position:absolute;left:514px;top:130.5px;width:296.1px;height:190.6px;transform:translate(-50%,-50%) rotate(-24.38deg);mix-blend-mode:multiply;z-index:1;pointer-events:none;user-select:none}
-.lc__tagt{position:absolute;left:526px;top:116.8px;width:150px;margin:0;transform:translate(-50%,-50%) rotate(-12.05deg);font:700 25px/.8 'Caveat',cursive;letter-spacing:-.02em;text-align:center;color:#e72788;z-index:3;pointer-events:none}
+.lc__tag{position:absolute;left:514px;top:130.5px;width:296.1px;height:190.6px;transform:translate(-50%,-50%) rotate(-24.38deg);z-index:3;pointer-events:none;user-select:none}
+.lc__tagt{position:absolute;left:526px;top:116.8px;width:150px;margin:0;transform:translate(-50%,-50%) rotate(-12.05deg);font:700 25px/.8 'Caveat',cursive;letter-spacing:-.02em;text-align:center;color:#e72788;z-index:4;pointer-events:none}
+.lc__stem{position:absolute;left:389.7px;top:109.5px;width:12.15px;height:25.5px;background:#0b0908;z-index:5;pointer-events:none}
 .lc__snow{position:absolute;width:58px;height:51px;pointer-events:none}
 .lc__pills{position:absolute;left:60px;top:264px;width:780px;margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:12px}
 .lc__pill{display:block;border:0;margin:0;font:600 18px/normal 'Montserrat',sans-serif;padding:13px 22px;border-radius:999px;background:#efeeea;color:#0b0908;cursor:pointer;white-space:nowrap;transition:background-color .3s,color .3s}
@@ -697,6 +698,7 @@
 .lc--t{width:768px;height:auto;padding:200px 40px 90px;display:grid;grid-template-columns:387px 1fr;align-items:start}
 .lc--t .lc__h{left:40px;top:36px;font-size:60px;line-height:64px}
 .lc--t .lc__tag{left:405.9px;top:85.7px;width:242.8px;height:156.3px}
+.lc--t .lc__stem{left:303.7px;top:68.8px;width:9.8px;height:20.5px}
 .lc--t .lc__tagt{left:415.6px;top:73.9px;width:123px;font-size:20.5px}
 .lc--t .lc__pills,.lc--t .lc__ph,.lc--t .lc__ds,.lc--t .lc__cta,.lc--t .lc__ctl{position:relative;left:auto;top:auto;transform:none}
 .lc--t .lc__pills{grid-column:1/-1;grid-row:1;width:688px;gap:10px}
@@ -714,6 +716,7 @@
 .lc--m{width:390px;height:auto;padding:140px 20px 50px;display:flex;flex-direction:column;align-items:flex-start}
 .lc--m .lc__h{left:20px;top:28px;font-size:40px;line-height:44px}
 .lc--m .lc__tag{left:272.2px;top:60.8px;width:179.9px;height:115.8px}
+.lc--m .lc__stem{left:195.9px;top:49.8px;width:6.5px;height:13.6px}
 .lc--m .lc__tagt{left:279.4px;top:52.3px;width:91.1px;font-size:15.2px}
 .lc--m .lc__pills,.lc--m .lc__ph,.lc--m .lc__ds,.lc--m .lc__cta,.lc--m .lc__ctl{position:relative;left:auto;top:auto;transform:none}
 .lc--m .lc__pills{order:1;width:354px;gap:6px}
@@ -738,7 +741,8 @@
 </style>
 <div class="lc" data-lc>
   <h2 class="lc__h" aria-label="Локації на виїзд">Локації<br>на виїзд</h2>
-  <img class="lc__tag" src="assets/12/label.webp" alt="" aria-hidden="true" decoding="async">
+  <img class="lc__tag" src="assets/12/label.webp?v=2" alt="" aria-hidden="true" decoding="async">
+  <i class="lc__stem" aria-hidden="true"></i>
   <p class="lc__tagt">разом із партнерськими знижками</p>
   <img class="lc__snow" style="left:686px;top:659px" src="assets/snowflake.svg" alt="" aria-hidden="true">
   <img class="lc__snow" style="left:2px;top:518px" src="assets/snowflake.svg" alt="" aria-hidden="true">
@@ -816,7 +820,8 @@
 <!-- Figma 296:56 · phone «Локації на виїзд»; styles and script live in 12-lokatsii.html -->
 <div class="lc lc--m" data-lc>
   <h2 class="lc__h" aria-label="Локації на виїзд">Локації<br>на виїзд</h2>
-  <img class="lc__tag" src="assets/12/label.webp" alt="" aria-hidden="true" decoding="async">
+  <img class="lc__tag" src="assets/12/label.webp?v=2" alt="" aria-hidden="true" decoding="async">
+  <i class="lc__stem" aria-hidden="true"></i>
   <p class="lc__tagt">разом із партнерськими знижками</p>
   <ul class="lc__pills" data-lc-pills>
     <li><button class="lc__pill is-on" type="button">Fiji Lounge Bar</button></li>
@@ -847,7 +852,8 @@
 <!-- Figma 296:2 · tablet «Локації на виїзд»; styles and script live in 12-lokatsii.html -->
 <div class="lc lc--t" data-lc>
   <h2 class="lc__h" aria-label="Локації на виїзд">Локації<br>на виїзд</h2>
-  <img class="lc__tag" src="assets/12/label.webp" alt="" aria-hidden="true" decoding="async">
+  <img class="lc__tag" src="assets/12/label.webp?v=2" alt="" aria-hidden="true" decoding="async">
+  <i class="lc__stem" aria-hidden="true"></i>
   <p class="lc__tagt">разом із партнерськими знижками</p>
   <ul class="lc__pills" data-lc-pills>
     <li><button class="lc__pill is-on" type="button">Fiji Lounge Bar</button></li>
