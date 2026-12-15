@@ -90,40 +90,51 @@
      On Tilda the quiz fills that form (name, phone, the answers as extra fields) and presses its button:
      Tilda checks it, sends it to every service connected to the form and opens its thank-you page.
      Without a Tilda form (the bare Vercel site) the data goes to QTEAM_FORM_ENDPOINT, if one is set. */
+  // The quiz sends from its own hidden Tilda form, the way the Fort Boyard quiz does (q-team.events/fort).
+  // Answers added to the pop-up form never reached the managers: only the fields of that Tilda block did.
+  // Receivers, thank-you page and analytics event are taken from the pop-up form. Resolves true when Tilda accepted the lead.
+  function sendQuizForm(popForm, id, title, fields) {
+    const all = document.getElementById('allrecords');
+    const old = document.getElementById(id + '-wrap'); if (old) old.remove();
+    const wrap = document.createElement('div'); wrap.id = id + '-wrap'; wrap.style.display = 'none';
+    const form = document.createElement('form');
+    form.id = id; form.className = 't-form js-form-proccess';
+    const at = { name: id, role: 'form', method: 'POST', action: '#', 'data-formactiontype': '2', 'data-inputbox': '.t-input-group' };
+    Object.keys(at).forEach((k) => form.setAttribute(k, at[k]));
+    const add = (n, v, c) => { const i = document.createElement('input'); i.type = 'hidden'; i.name = n; i.value = v; if (c) i.className = c; form.appendChild(i); };
+    popForm.querySelectorAll('input[name="formservices[]"]').forEach((i) => add('formservices[]', i.value, 'js-formaction-services'));
+    add('tildaspec-formname', title);
+    Object.keys(fields).forEach((n) => { if (fields[n]) add(n, fields[n]); });
+    form.insertAdjacentHTML('beforeend', '<div class="js-errorbox-all t-form__errorbox-wrapper" style="display:none"><div class="t-form__errorbox-text"></div></div><div class="js-successbox t-form__successbox" style="display:none"></div><button type="submit" class="t-submit"></button>');
+    wrap.appendChild(form); (popForm.closest('.t-rec') || document.body).appendChild(wrap);   // Tilda's script needs a record around the form
+    return new Promise((res) => {
+      form.addEventListener('tildaform:aftersuccess', () => {
+        (window.dataLayer = window.dataLayer || []).push({ event: 'submit_' + popForm.id });
+        const ty = popForm.getAttribute('data-success-url');
+        if (ty) setTimeout(() => { location.href = ty; }, 800);
+        res(true);
+      });
+      form.addEventListener('tildaform:aftererror', () => res(false));
+      setTimeout(() => res(false), 20000);   // no answer from Tilda: never claim success
+      try { window.tildaForm.send(form, form.querySelector('.t-submit'), 2, all && all.getAttribute('data-tilda-formskey')); } catch (_) { res(false); }
+    });
+  }
+  const quizPhone = (v) => {
+    const d = v.replace(/\D/g, '').replace(/^(38)?0?(?=\d{9}$)/, '');
+    return d.length === 9 ? '+38 (0' + d.slice(0, 2) + ') ' + d.slice(2, 5) + '-' + d.slice(5, 7) + '-' + d.slice(7) : v;
+  };
   async function sendLead(d) {
     const tf = document.querySelector(`.t-popup[data-tooltip-hook="${window.QTEAM_POPUP || '#popup:callback'}"] form.t-form`) || document.querySelector('#allrecords form.t-form');
     if (!tf) {
       if (window.QTEAM_FORM_ENDPOINT) { try { await fetch(window.QTEAM_FORM_ENDPOINT, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) }); } catch (_) { } }
       return;
     }
-    const fire = el => ['input', 'change', 'blur'].forEach(t => el.dispatchEvent(new Event(t, { bubbles: true })));
-    const field = (name, value) => {
-      let el = tf.querySelector(`[name="${name}"]`);
-      if (!el) { el = document.createElement('input'); el.type = 'hidden'; el.name = name; el.dataset.qteam = '1'; tf.appendChild(el); }
-      el.value = value; if (el.type !== 'hidden') fire(el);
-    };
-    field('Name', d.name);
-    const digits = d.phone.replace(/\D/g, ''), part = tf.querySelector('.t-input-phonemask');
-    if (part) { part.value = /^(380|0)\d{9}$/.test(digits) ? digits.slice(-9) : digits; fire(part); }
-    else field('Phone', d.phone);
-    field('Телефон, як ввели', d.phone);
-    field('Email', d.email || '');
-    field('Привід', d.occasion || ''); field('Формат', d.place || ''); field('Кількість', d.people || ''); field('Місяць', d.month || '');
-    if (d.plot) field('Сюжет', d.plot);
-    field('Звідки заявка', 'Квіз «Отримати розрахунок»');
-    // Tilda answers in its own (hidden) pop-up: an error box, or the success box / its thank-you page
-    const boxes = [...tf.querySelectorAll('.js-errorbox-all')];
-    boxes.forEach(b => { b.style.display = 'none'; });
-    const btn = tf.querySelector('[type="submit"]');
-    if (btn) btn.click(); else tf.requestSubmit ? tf.requestSubmit() : tf.submit();
-    for (let t = 0; t < 60; t++) {
-      await new Promise(r => setTimeout(r, 200));
-      const bad = boxes.find(b => b.style.display !== 'none' && b.textContent.trim());
-      if (bad) return { ok: false, error: bad.textContent.trim() };
-      const ok = tf.querySelector('.js-successbox');
-      if (ok && ok.style.display && ok.style.display !== 'none') break;
-    }
-    return { ok: true };
+    const sent = await sendQuizForm(tf, 'ny-quiz', 'Квіз Новорічний корпоратив 2027', {
+      Name: d.name, Phone: quizPhone(d.phone), Email: d.email,
+      'Привід': d.occasion, 'Формат': d.place, 'Кількість_гравців': d.people, 'Місяць': d.month, 'Сюжет': d.plot,
+      'Звідки заявка': 'Квіз «Отримати розрахунок»',
+    });
+    return sent ? { ok: true } : { ok: false, error: 'Tilda did not accept the lead' };
   }
 
   /* ---------- the Tilda pop-up (#popup:callback, or the one named in data-popup of the Tilda block) ---------- */
